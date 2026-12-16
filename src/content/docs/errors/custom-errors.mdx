@@ -1,0 +1,129 @@
+---
+title: Error Kustom dan Pesan yang Berguna
+description: Membuat kelas error sendiri dengan konteks tambahan, membedakannya dengan instanceof, dan menyambung penyebab asli dengan cause supaya sumber masalah tetap terlacak.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Error bawaan seperti `Error` dan `TypeError` cukup untuk banyak hal. Tapi di aplikasi nyata kamu sering perlu membedakan jenis kegagalan: input pengguna yang salah beda penanganannya dengan database yang mati.
+
+![Ilustrasi untuk bab Error Kustom dan Pesan yang Berguna](../../../assets/chapter-art/errors-custom-errors.svg)
+
+## Kelas error sendiri
+
+Kelas error kustom meluaskan `Error`. Tambahkan properti yang berguna dan atur `name` supaya tampil jelas di log.
+
+```js
+class ValidationError extends Error {
+  constructor(field, message) {
+    super(message);
+    this.name = 'ValidationError';
+    this.field = field;
+  }
+}
+
+function parseAge(value) {
+  const age = Number(value);
+  if (!Number.isInteger(age) || age < 0) {
+    throw new ValidationError('age', `Invalid age: ${value}`);
+  }
+  return age;
+}
+
+try {
+  parseAge('abc');
+} catch (error) {
+  console.log(error.name, '|', error.field, '|', error.message);
+}
+```
+
+```text
+ValidationError | age | Invalid age: abc
+```
+
+Dengan properti `field`, penanganan di atasnya tahu kolom mana yang salah tanpa mengurai teks pesan. Mengurai pesan itu rapuh, karena kalimatnya mudah berubah.
+
+## Membedakan dengan instanceof
+
+Di `catch`, `instanceof` memisahkan jenis error. Tangani yang kamu kenali, dan lempar ulang sisanya supaya nggak tertelan.
+
+```js
+class ValidationError extends Error {}
+
+function handle(task) {
+  try {
+    task();
+    return 'ok';
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      return 'minta pengguna memperbaiki input';
+    }
+    throw error;
+  }
+}
+
+console.log(handle(() => {}));
+console.log(handle(() => { throw new ValidationError('bad'); }));
+try {
+  handle(() => { throw new TypeError('bug'); });
+} catch (error) {
+  console.log('dilempar ulang:', error.name);
+}
+```
+
+```text
+ok
+minta pengguna memperbaiki input
+dilempar ulang: TypeError
+```
+
+Error validasi ditangani dengan ramah, tapi `TypeError` yang menandakan bug tetap naik ke atas. Menelan semua error dengan `catch` kosong ialah salah satu kebiasaan paling berbahaya.
+
+## Menyambung penyebab
+
+Saat membungkus error di lapisan lain, simpan yang asli lewat opsi `cause`. Dengan itu, jejak penyebab nggak hilang.
+
+```js
+function loadConfig() {
+  try {
+    JSON.parse('{ rusak');
+  } catch (error) {
+    throw new Error('Failed to load config', { cause: error });
+  }
+}
+
+try {
+  loadConfig();
+} catch (error) {
+  console.log(error.message);
+  console.log('penyebab:', error.cause.name);
+}
+```
+
+```text
+Failed to load config
+penyebab: SyntaxError
+```
+
+Pesan di lapisan atas menjelaskan apa yang gagal dikerjakan, dan `cause` menyimpan alasan teknisnya. Keduanya berguna untuk orang yang menyelidiki log.
+
+## Pesan yang berguna
+
+Pesan error yang baik menyebut apa yang salah, nilai yang diterima, dan kalau bisa apa yang diharapkan. "Invalid input" nggak membantu siapa pun. "Invalid age: abc (expected a non-negative integer)" langsung menunjuk masalahnya.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cari `catch` yang kosong atau hanya `console.log` lalu lanjut diam-diam di kode agent. Minta ia melempar ulang error yang nggak dikenali, dan menyertakan `cause` saat membungkus.
+</Aside>
+
+## Kapan perlu kelas sendiri
+
+Jangan membuat kelas untuk setiap kemungkinan gagal. Mulailah dengan Error biasa, dan buat kelas kustom hanya saat kode di atasnya benar-benar bertindak berbeda untuk jenis itu, seperti menampilkan pesan ke pengguna untuk validasi tapi mencatat dan mencoba ulang untuk kegagalan jaringan. Dua atau tiga kelas yang bermakna lebih berguna daripada belasan yang nggak pernah dibedakan.
+
+## Ringkasan
+
+- Kelas error kustom menambahkan konteks seperti `field` tanpa mengurai pesan teks.
+- `instanceof` memisahkan jenis error, dan error yang nggak dikenal sebaiknya dilempar ulang.
+- Opsi `cause` menyimpan error asli saat dibungkus.
+- Pesan yang baik menyebut apa yang salah dan nilai yang diterima.

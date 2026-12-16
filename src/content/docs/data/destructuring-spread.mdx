@@ -1,0 +1,115 @@
+---
+title: Destructuring dan Spread
+description: Mengambil nilai dari objek dan array dengan sintaks ringkas, menyalin dan menggabungkan data tanpa mengubah aslinya, serta memahami kenapa salinan spread hanya dangkal.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Kode JavaScript modern penuh dengan kurung kurawal dan tiga titik di tempat yang mungkin terasa aneh. Itu destructuring dan spread, dan keduanya akan sering kamu temui saat membaca kode orang lain, termasuk kode dari AI.
+
+![Ilustrasi untuk bab Destructuring dan Spread](../../../assets/chapter-art/data-destructuring-spread.svg)
+
+## Destructuring objek
+
+Destructuring mengambil beberapa properti sekaligus ke dalam variabel. Kamu juga bisa memberi nilai default dan mengganti nama.
+
+```js
+const user = { id: 7, name: 'Sari', city: 'Bandung' };
+const { name, city } = user;
+console.log(name, city);
+
+const { role = 'member', name: fullName } = user;
+console.log(role, fullName);
+```
+
+```text
+Sari Bandung
+member Sari
+```
+
+Properti `role` nggak ada di objek, jadi default `member` dipakai. Bagian `name: fullName` berarti ambil properti `name` dan simpan sebagai variabel `fullName`.
+
+## Destructuring array dan parameter
+
+Pada array, posisi yang menentukan. Kamu bisa melewati elemen dengan koma kosong. Destructuring juga umum di parameter fungsi, sehingga fungsi menerima satu objek dan memakai propertinya langsung.
+
+```js
+const [first, , third] = ['a', 'b', 'c'];
+console.log(first, third);
+
+function describe({ name, age = 18 }) {
+  return `${name} (${age})`;
+}
+console.log(describe({ name: 'Budi' }));
+console.log(describe({ name: 'Citra', age: 25 }));
+```
+
+```text
+a c
+Budi (18)
+Citra (25)
+```
+
+Pola parameter objek membuat panggilan lebih mudah dibaca daripada deretan argumen posisi, karena nama tiap nilai terlihat.
+
+## Spread: menyalin dan menggabungkan
+
+Tiga titik memecah isi array atau objek. Dengan itu kamu membuat salinan baru atau menggabungkan beberapa sumber tanpa mengubah aslinya. Kalau kunci sama, yang belakangan menimpa.
+
+```js
+const base = { theme: 'light', lang: 'id' };
+const custom = { ...base, theme: 'dark' };
+console.log(custom);
+console.log(base);
+
+const a = [1, 2];
+const b = [...a, 3, 4];
+console.log(b, a);
+```
+
+```text
+{ theme: 'dark', lang: 'id' }
+{ theme: 'light', lang: 'id' }
+[ 1, 2, 3, 4 ] [ 1, 2 ]
+```
+
+Objek `base` tetap utuh, dan `custom` ialah salinan dengan satu perubahan. Pola ini penting di kode yang menghindari mengubah data langsung, seperti state di banyak pustaka antarmuka.
+
+## Salinan dangkal
+
+Spread hanya menyalin satu lapis. Objek di dalamnya tetap dibagi antara asli dan salinan, sehingga mengubahnya lewat salinan ikut mengubah aslinya.
+
+```js
+const original = { name: 'Sari', tags: ['a', 'b'] };
+const copy = { ...original };
+copy.tags.push('c');
+console.log(original.tags);
+
+const deep = structuredClone(original);
+deep.tags.push('d');
+console.log(original.tags);
+```
+
+```text
+[ 'a', 'b', 'c' ]
+[ 'a', 'b', 'c' ]
+```
+
+Array `tags` dibagi, jadi `push` lewat salinan mengubah asli. Untuk salinan penuh, pakai `structuredClone`, seperti pada contoh, yang mengubah `deep` tanpa menyentuh `original`.
+
+## Rest
+
+Tiga titik di sisi kiri mengumpulkan sisa. Itu berguna untuk mengambil beberapa properti dan menyimpan sisanya.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent bilang "menyalin objek dengan spread" padahal objeknya bersarang, uji: ubah properti di dalamnya lewat salinan dan cetak aslinya. Kalau ikut berubah, minta `structuredClone` atau salinan manual di tiap lapis.
+</Aside>
+
+## Ringkasan
+
+- Destructuring mengambil properti atau elemen ke variabel, dengan default dan penggantian nama.
+- Parameter berbentuk objek membuat panggilan lebih jelas daripada argumen posisi.
+- Spread membuat salinan dan menggabungkan, dan kunci yang belakangan menimpa.
+- Spread hanya dangkal, jadi pakai `structuredClone` untuk data bersarang.

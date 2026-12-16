@@ -1,0 +1,119 @@
+---
+title: Percabangan dan Perulangan
+description: Membaca if, switch, perulangan for dan while, serta break dan continue, termasuk jebakan kondisi truthy dan falsy yang sering membuat kode AI terlihat benar padahal keliru.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Hampir semua program berisi dua hal: memilih jalur dan mengulang pekerjaan. Kalau kamu bisa membaca `if` dan perulangan dengan lancar, sebagian besar kode di dunia nyata jadi terbaca.
+
+![Ilustrasi untuk bab Percabangan dan Perulangan](../../../assets/chapter-art/getting-started-conditions-loops.svg)
+
+## if dan else
+
+`if` menjalankan blok kalau kondisinya benar. `else if` dan `else` menangani sisanya. Kondisi dicek dari atas ke bawah dan berhenti di yang pertama cocok, jadi urutannya penting.
+
+```js
+function gradeFor(score) {
+  if (score >= 90) return 'A';
+  if (score >= 75) return 'B';
+  if (score >= 60) return 'C';
+  return 'D';
+}
+
+console.log(gradeFor(95), gradeFor(80), gradeFor(60), gradeFor(10));
+```
+
+```text
+A B C D
+```
+
+Kalau urutannya dibalik, skor 95 akan memenuhi `score >= 60` lebih dulu dan menghasilkan C. Saat membaca rantai kondisi, tanyakan apakah urutannya dari yang paling sempit ke yang paling luas.
+
+## Truthy dan falsy
+
+JavaScript mengubah nilai apa pun menjadi benar atau salah di dalam kondisi. Nilai yang dianggap salah: `false`, `0`, `""`, `null`, `undefined`, dan `NaN`. Sisanya benar, termasuk `"0"` dan array kosong. Di sinilah bug halus lahir.
+
+```js
+const stock = 0;
+if (stock) {
+  console.log('ada stok');
+} else {
+  console.log('dianggap kosong');
+}
+
+const quantity = stock ?? 10;
+const quantityOr = stock || 10;
+console.log(quantity, quantityOr);
+```
+
+```text
+dianggap kosong
+0 10
+```
+
+Operator `??` hanya mengganti `null` dan `undefined`, jadi nol tetap nol. Operator `||` mengganti semua nilai falsy, sehingga stok 0 berubah menjadi 10. Untuk nilai default pada angka, `??` hampir selalu yang kamu maksud.
+
+## switch
+
+`switch` membandingkan satu nilai dengan beberapa kasus. Setiap kasus perlu `break`, kalau nggak, eksekusi jatuh ke kasus berikutnya.
+
+```js
+function label(status) {
+  switch (status) {
+    case 'paid':
+      return 'Lunas';
+    case 'pending':
+      return 'Menunggu';
+    default:
+      return 'Tidak dikenal';
+  }
+}
+console.log(label('paid'), label('pending'), label('x'));
+```
+
+```text
+Lunas Menunggu Tidak dikenal
+```
+
+Dengan `return` di tiap kasus, `break` nggak diperlukan. Cabang `default` menangkap nilai yang nggak terduga, dan jangan lewatkan.
+
+## Perulangan
+
+`for` cocok saat kamu tahu jumlah putarannya. `for...of` membaca tiap elemen array. `while` berjalan selama kondisinya benar. `break` keluar dari perulangan, dan `continue` melompat ke putaran berikutnya.
+
+```js
+const orders = [120, 0, 80, -5, 200];
+let total = 0;
+for (const amount of orders) {
+  if (amount <= 0) continue;
+  total += amount;
+}
+console.log('total:', total);
+
+let n = 1;
+while (n < 50) {
+  n *= 2;
+}
+console.log('n:', n);
+```
+
+```text
+total: 400
+n: 64
+```
+
+Nilai nol dan negatif dilewati dengan `continue`, lalu sisanya dijumlahkan. Pada `while`, selalu pastikan ada sesuatu di dalam blok yang akhirnya membuat kondisi salah, kalau nggak, programnya berputar selamanya.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cari tiga hal di kode buatan agent: `||` untuk nilai default pada angka atau string kosong (seharusnya `??`), `switch` tanpa `default`, dan `while` tanpa langkah yang jelas menuju kondisi berhenti.
+</Aside>
+
+## Ringkasan
+
+- Rantai `if` dicek dari atas dan berhenti di yang pertama cocok, jadi urutan penting.
+- Nilai falsy: `false`, `0`, `""`, `null`, `undefined`, `NaN`. Pakai `??` untuk default yang menjaga angka nol.
+- `switch` butuh `break` atau `return` di tiap kasus dan sebaiknya punya `default`.
+- `continue` melewati satu putaran, `break` keluar dari perulangan, dan `while` perlu jalan keluar yang jelas.

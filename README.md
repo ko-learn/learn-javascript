@@ -23,11 +23,11 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `getting-started/` | Nilai dan Tipe, Fungsi dan Scope |
-| `data/` | Array dan Iterasi, Objek dan JSON |
+| `getting-started/` | Nilai dan Tipe, Fungsi dan Scope, Percabangan dan Perulangan |
+| `data/` | Array dan Iterasi, Objek dan JSON, Destructuring dan Spread, Tanggal dan Format dengan Intl |
 | `async/` | Promise dan async/await, Event Loop |
 | `modules/` | Modul ESM, npm dan package.json |
-| `errors/` | Error dan try/catch, Jebakan Umum JavaScript |
+| `errors/` | Error dan try/catch, Jebakan Umum JavaScript, Error Kustom dan Pesan yang Berguna |
 | `reading/` | Membaca Kode Buatan AI, Meninjau Diff dari Agent |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
