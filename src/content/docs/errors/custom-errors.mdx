@@ -49,6 +49,8 @@ Dengan properti `field`, penanganan di atasnya tahu kolom mana yang salah tanpa 
 
 Di `catch`, `instanceof` memisahkan jenis error. Tangani yang kamu kenali, dan lempar ulang sisanya supaya nggak tertelan.
 
+![Alur penanganan error](../../../assets/diagrams/error-branch.svg)
+
 ```js
 class ValidationError extends Error {}
 

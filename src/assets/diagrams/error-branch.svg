@@ -1,0 +1,47 @@
+<svg width="869pt" height="549pt"
+ viewBox="0.00 0.00 869.00 549.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 519.82)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="405.88" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Jangan menelan error yang tidak dikenal</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#f8f6e2" stroke="#9b8f27" stroke-width="3" d="M145.28,-320.31C145.28,-320.31 12.26,-320.31 12.26,-320.31 6.26,-320.31 0.26,-314.31 0.26,-308.31 0.26,-308.31 0.26,-217.11 0.26,-217.11 0.26,-211.11 6.26,-205.11 12.26,-205.11 12.26,-205.11 145.28,-205.11 145.28,-205.11 151.28,-205.11 157.28,-211.11 157.28,-217.11 157.28,-217.11 157.28,-308.31 157.28,-308.31 157.28,-314.31 151.28,-320.31 145.28,-320.31"/>
+<text xml:space="preserve" text-anchor="middle" x="78.77" y="-271.71" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Error</text>
+<text xml:space="preserve" text-anchor="middle" x="78.77" y="-235.71" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">dilempar</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#f8f6e2" stroke="#9b8f27" stroke-width="3" d="M372.61,-320.31C372.61,-320.31 222.93,-320.31 222.93,-320.31 216.93,-320.31 210.93,-314.31 210.93,-308.31 210.93,-308.31 210.93,-217.11 210.93,-217.11 210.93,-211.11 216.93,-205.11 222.93,-205.11 222.93,-205.11 372.61,-205.11 372.61,-205.11 378.61,-205.11 384.61,-211.11 384.61,-217.11 384.61,-217.11 384.61,-308.31 384.61,-308.31 384.61,-314.31 378.61,-320.31 372.61,-320.31"/>
+<text xml:space="preserve" text-anchor="middle" x="297.77" y="-271.71" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Cek</text>
+<text xml:space="preserve" text-anchor="middle" x="297.77" y="-235.71" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">instanceof</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#9b8f27" stroke-width="3" d="M158.72,-262.71C169.93,-262.71 181.58,-262.71 193.17,-262.71"/>
+<polygon fill="#9b8f27" stroke="#9b8f27" stroke-width="3" points="192.89,-266.91 204.89,-262.71 192.89,-258.51 192.89,-266.91"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#f8f6e2" stroke="#9b8f27" stroke-width="3" d="M588.79,-320.31C588.79,-320.31 450.75,-320.31 450.75,-320.31 444.75,-320.31 438.75,-314.31 438.75,-308.31 438.75,-308.31 438.75,-217.11 438.75,-217.11 438.75,-211.11 444.75,-205.11 450.75,-205.11 450.75,-205.11 588.79,-205.11 588.79,-205.11 594.79,-205.11 600.79,-211.11 600.79,-217.11 600.79,-217.11 600.79,-308.31 600.79,-308.31 600.79,-314.31 594.79,-320.31 588.79,-320.31"/>
+<text xml:space="preserve" text-anchor="middle" x="519.77" y="-271.71" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Dikenal:</text>
+<text xml:space="preserve" text-anchor="middle" x="519.77" y="-235.71" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">ditangani</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#9b8f27" stroke-width="3" d="M386.03,-262.71C397.53,-262.71 409.38,-262.71 421.03,-262.71"/>
+<polygon fill="#9b8f27" stroke="#9b8f27" stroke-width="3" points="420.79,-266.91 432.79,-262.71 420.79,-258.51 420.79,-266.91"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#f8f6e2" stroke="#9b8f27" stroke-width="3" d="M799.28,-338.31C799.28,-338.31 666.26,-338.31 666.26,-338.31 660.26,-338.31 654.26,-332.31 654.26,-326.31 654.26,-326.31 654.26,-199.11 654.26,-199.11 654.26,-193.11 660.26,-187.11 666.26,-187.11 666.26,-187.11 799.28,-187.11 799.28,-187.11 805.28,-187.11 811.28,-193.11 811.28,-199.11 811.28,-199.11 811.28,-326.31 811.28,-326.31 811.28,-332.31 805.28,-338.31 799.28,-338.31"/>
+<text xml:space="preserve" text-anchor="middle" x="732.77" y="-289.71" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Lain:</text>
+<text xml:space="preserve" text-anchor="middle" x="732.77" y="-253.71" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">dilempar</text>
+<text xml:space="preserve" text-anchor="middle" x="732.77" y="-217.71" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">ulang</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#9b8f27" stroke-width="3" d="M602.05,-262.71C613.41,-262.71 625.17,-262.71 636.76,-262.71"/>
+<polygon fill="#9b8f27" stroke="#9b8f27" stroke-width="3" points="636.43,-266.91 648.43,-262.71 636.43,-258.51 636.43,-266.91"/>
+</g>
+</g>
+</svg>
