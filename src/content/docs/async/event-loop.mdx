@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 JavaScript hanya mengerjakan satu hal pada satu waktu, tapi bisa menangani banyak permintaan sekaligus. Rahasianya ialah event loop. Memahaminya menjelaskan urutan keluaran yang aneh, dan kenapa server yang tampak sehat bisa tiba-tiba membeku.
 
+![Ilustrasi untuk bab Event Loop](../../../assets/chapter-art/async-event-loop.svg)
+
 ## Urutan eksekusi
 
 Kode sinkron selalu berjalan lebih dulu sampai habis. Setelah itu event loop mengambil pekerjaan yang menunggu, dengan dua antrean berbeda prioritas. Antrean microtask, tempat callback promise, dikosongkan dulu seluruhnya. Baru kemudian antrean tugas biasa, tempat callback `setTimeout`, diproses satu per satu.

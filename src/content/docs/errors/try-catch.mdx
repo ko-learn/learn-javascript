@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Kode yang hanya benar saat semua berjalan mulus belum selesai. Jaringan putus, input salah, file hilang. Cara sebuah program menangani kegagalan sering menentukan apakah ia bisa dipercaya, dan itu hal yang perlu kamu cek di kode buatan agent.
 
+![Ilustrasi untuk bab Error dan try/catch](../../../assets/chapter-art/errors-try-catch.svg)
+
 ## Melempar dan menangkap
 
 Perintah `throw` menghentikan eksekusi dan melempar error ke atas sampai ada `catch` yang menangkapnya. Selalu lempar objek `Error`, bukan teks biasa, karena objek Error membawa nama, pesan, dan stack trace. Blok `finally` selalu berjalan, apa pun yang terjadi, jadi cocok untuk membersihkan sumber daya.

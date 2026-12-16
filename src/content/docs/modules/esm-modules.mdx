@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Proyek nyata terdiri dari banyak file yang saling memakai. Sistem modul menentukan cara file berbagi fungsi dan data. JavaScript modern memakai ES Modules (ESM), dengan `import` dan `export`.
 
+![Ilustrasi untuk bab Modul ESM](../../../assets/chapter-art/modules-esm-modules.svg)
+
 ## Export dan import
 
 Sebuah file mengekspor apa yang boleh dipakai file lain. Export bernama (`export const x`) diimpor dengan kurung kurawal dan nama yang sama. Export default (`export default`) hanya satu per file dan diimpor tanpa kurung kurawal dengan nama bebas. Pada Node, path relatif harus memakai ekstensi lengkap, seperti `./math.js`.

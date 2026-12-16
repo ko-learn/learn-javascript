@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Hampir semua pekerjaan nyata menunggu sesuatu: respons API, pembacaan file, balasan model AI. JavaScript menangani penantian itu dengan promise, dan kode agent dipenuhi `async` dan `await`. Salah paham di sini menghasilkan bug yang diam-diam.
 
+![Ilustrasi untuk bab Promise dan async/await](../../../assets/chapter-art/async-promise-await.svg)
+
 ## Promise dan await
 
 Promise ialah objek yang mewakili hasil yang belum tersedia. Ia bisa berhasil (resolved) atau gagal (rejected). Fungsi `async` selalu mengembalikan promise, dan `await` menunggu promise selesai lalu memberikan nilainya, tanpa memblokir program lain. Contoh berikut memakai penundaan buatan supaya hasilnya bisa diuji tanpa jaringan.
