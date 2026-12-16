@@ -1,25 +1,25 @@
 ---
-title: Membaca Kode Buatan AI
-description: Cara membaca kode JavaScript dari agent secara terstruktur, dari titik masuk dan alur data sampai pola yang mencurigakan, dengan pemindai sederhana untuk tanda bahaya umum.
+title: "Reading AI-Written Code"
+description: "How to read JavaScript from an agent in a structured way, from the entry point and data flow to suspicious patterns, with a simple scanner for common warning signs."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Menulis kode makin murah, membacanya tetap mahal. Saat agent menyerahkan ratusan baris, kemampuan membaca dengan cepat dan terarah menentukan apakah kamu menangkap bug sebelum produksi. Bab ini memberi kerangka membaca, bukan daftar sintaks.
+Writing code is getting cheaper, but reading it is still expensive. When an agent hands you hundreds of lines, being able to read quickly and with direction decides whether you catch a bug before production. This chapter gives a way of reading, not a list of syntax.
 
-![Ilustrasi untuk bab Membaca Kode Buatan AI](../../../assets/chapter-art/reading-reading-ai-code.svg)
+![Illustration for the chapter Reading AI-Written Code](../../../assets/chapter-art/reading-reading-ai-code.svg)
 
-## Baca dari luar ke dalam
+## Read from the outside in
 
-Jangan mulai dari baris pertama file. Mulai dari pertanyaan: apa titik masuknya, apa yang masuk, dan apa yang keluar? Untuk server, titik masuk ialah handler permintaan. Untuk skrip, fungsi yang dipanggil di akhir. Dari sana ikuti data: dari mana asalnya, diubah di mana, dan disimpan ke mana. Setelah alur utama jelas, baru turun ke fungsi pembantu.
+Don't start at the first line of the file. Start with questions: what is the entry point, what comes in, and what goes out? For a server, the entry point is the request handler. For a script, the function called at the end. From there follow the data: where it comes from, where it is changed, and where it is stored. Once the main flow is clear, go down into the helper functions.
 
-Selama membaca, tandai tempat yang menyentuh dunia luar: file, jaringan, database, proses lain. Di sanalah hal yang tak diinginkan terjadi, dan di sanalah validasi dan penanganan error paling penting.
+While reading, mark the places that touch the outside world: files, network, databases, other processes. That is where unwanted things happen, and where validation and error handling matter most.
 
-## Tanda yang layak dicurigai
+## Signs worth suspecting
 
-Beberapa pola hampir selalu pantas dilihat lebih dekat. Eksekusi dinamis seperti `eval`, `new Function`, dan `child_process` dengan teks yang disusun dari input. Akses file dengan path dari pengguna. Rahasia yang tertulis keras di kode. Catch kosong. Dan `await` yang hilang. Program kecil berikut memindai teks kode untuk beberapa tanda itu.
+Some patterns almost always deserve a closer look. Dynamic execution like `eval`, `new Function`, and `child_process` with text built from input. File access with a path from the user. Secrets written directly in the code. An empty catch. And a missing `await`. The small program below scans code text for some of those signs.
 
 ```js
 const source = `
@@ -54,21 +54,21 @@ FOUND  empty catch
 FOUND  async callback in forEach
 ```
 
-Pemindai itu kasar dan bisa salah, tapi menunjukkan kebiasaan yang baik: ubah pengalaman membaca jadi daftar periksa yang tegas. Untuk proyek sungguhan, ESLint dengan aturan keamanan melakukan hal serupa dengan jauh lebih cermat.
+The scanner is crude and can be wrong, but it shows a good habit: turn the experience of reading into a firm checklist. For real projects, ESLint with security rules does something similar far more carefully.
 
-## Jalankan, jangan hanya baca
+## Run it, don't only read it
 
-Membaca nggak cukup untuk kode yang rumit. Jalankan dengan masukan kecil, ubah satu hal, dan lihat apa yang berubah. Tambahkan `console.log` sementara pada alur utama, atau jalankan di debugger Node dengan `node --inspect-brk`. Pertanyaan "kalau masukannya kosong atau sangat besar, apa yang terjadi?" paling cepat dijawab dengan mencobanya.
+Reading isn't enough for complicated code. Run it with small input, change one thing, and see what changes. Add a temporary `console.log` on the main flow, or run it in the Node debugger with `node --inspect-brk`. The question "what happens if the input is empty or huge?" is answered fastest by trying it.
 
-Dan tanyakan agent langsung. Minta ia menjelaskan baris yang kamu nggak paham, menyebut asumsi yang dipakai, dan menunjukkan bagian yang paling nggak yakin ia tulis dengan benar. Jawabannya sering menunjuk persis ke tempat bug bersembunyi.
+And ask the agent directly. Ask it to explain lines you don't understand, name the assumptions it used, and point out the part it is least sure it wrote correctly. The answer often points exactly at the place where a bug is hiding.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Urutan cepat untuk kode baru dari agent: baca titik masuk dan alur data, jalankan pemindaian pola berisiko dengan `grep -rnE "eval|exec\(|catch \(.*\) \{\}"`, jalankan tes, lalu coba satu masukan nakal sendiri. Kalau ada bagian yang nggak bisa kamu jelaskan, jangan setujui dulu.
+<Aside type="tip" title="If an AI agent does the work">
+A quick order for new code from an agent: read the entry point and data flow, scan for risky patterns with `grep -rnE "eval|exec\(|catch \(.*\) \{\}"`, run the tests, then try one nasty input yourself. If there is a part you can't explain, don't approve it yet.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Baca dari luar ke dalam: titik masuk, aliran data, lalu fungsi pembantu.
-- Tandai tempat yang menyentuh file, jaringan, database, dan proses lain.
-- Curigai `eval`, perintah shell dari string, rahasia tertulis keras, catch kosong, dan `await` hilang.
-- Jalankan kodenya dengan masukan nakal, dan minta agent menyebut asumsinya.
+- Read from the outside in: entry point, data flow, then helper functions.
+- Mark the places that touch files, network, databases, and other processes.
+- Be suspicious of `eval`, shell commands built from strings, hardcoded secrets, empty catches, and missing `await`.
+- Run the code with nasty input, and ask the agent to name its assumptions.

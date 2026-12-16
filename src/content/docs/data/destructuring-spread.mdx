@@ -1,19 +1,19 @@
 ---
-title: Destructuring dan Spread
-description: Mengambil nilai dari objek dan array dengan sintaks ringkas, menyalin dan menggabungkan data tanpa mengubah aslinya, serta memahami kenapa salinan spread hanya dangkal.
+title: "Destructuring and Spread"
+description: "Pull values out of objects and arrays with short syntax, copy and merge data without changing the original, and understand why a spread copy is only shallow."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Kode JavaScript modern penuh dengan kurung kurawal dan tiga titik di tempat yang mungkin terasa aneh. Itu destructuring dan spread, dan keduanya akan sering kamu temui saat membaca kode orang lain, termasuk kode dari AI.
+Modern JavaScript is full of curly braces and three dots in places that may feel odd. Those are destructuring and spread, and you will meet them constantly when reading other people's code, including code from AI.
 
-![Ilustrasi untuk bab Destructuring dan Spread](../../../assets/chapter-art/data-destructuring-spread.svg)
+![Illustration for the chapter Destructuring and Spread](../../../assets/chapter-art/data-destructuring-spread.svg)
 
-## Destructuring objek
+## Object destructuring
 
-Destructuring mengambil beberapa properti sekaligus ke dalam variabel. Kamu juga bisa memberi nilai default dan mengganti nama.
+Destructuring pulls several properties into variables at once. You can also give default values and rename.
 
 ```js
 const user = { id: 7, name: 'Sari', city: 'Bandung' };
@@ -29,11 +29,11 @@ Sari Bandung
 member Sari
 ```
 
-Properti `role` nggak ada di objek, jadi default `member` dipakai. Bagian `name: fullName` berarti ambil properti `name` dan simpan sebagai variabel `fullName`.
+The `role` property isn't in the object, so the default `member` is used. The part `name: fullName` means take the `name` property and store it in a variable called `fullName`.
 
-## Destructuring array dan parameter
+## Array and parameter destructuring
 
-Pada array, posisi yang menentukan. Kamu bisa melewati elemen dengan koma kosong. Destructuring juga umum di parameter fungsi, sehingga fungsi menerima satu objek dan memakai propertinya langsung.
+With arrays, position decides. You can skip elements with an empty comma. Destructuring is also common in function parameters, so a function takes one object and uses its properties directly.
 
 ```js
 const [first, , third] = ['a', 'b', 'c'];
@@ -52,14 +52,14 @@ Budi (18)
 Citra (25)
 ```
 
-Pola parameter objek membuat panggilan lebih mudah dibaca daripada deretan argumen posisi, karena nama tiap nilai terlihat.
+The object parameter pattern makes calls easier to read than a row of positional arguments, because the name of each value is visible.
 
-## Spread: menyalin dan menggabungkan
+## Spread: copying and merging
 
-Tiga titik memecah isi array atau objek. Dengan itu kamu membuat salinan baru atau menggabungkan beberapa sumber tanpa mengubah aslinya. Kalau kunci sama, yang belakangan menimpa.
+Three dots break the contents of an array or object apart. With that you can make a new copy or merge several sources without changing the originals. If a key repeats, the later one wins.
 
 ```js
-const base = { theme: 'light', lang: 'id' };
+const base = { theme: 'light', lang: 'en' };
 const custom = { ...base, theme: 'dark' };
 console.log(custom);
 console.log(base);
@@ -70,16 +70,16 @@ console.log(b, a);
 ```
 
 ```text
-{ theme: 'dark', lang: 'id' }
-{ theme: 'light', lang: 'id' }
+{ theme: 'dark', lang: 'en' }
+{ theme: 'light', lang: 'en' }
 [ 1, 2, 3, 4 ] [ 1, 2 ]
 ```
 
-Objek `base` tetap utuh, dan `custom` ialah salinan dengan satu perubahan. Pola ini penting di kode yang menghindari mengubah data langsung, seperti state di banyak pustaka antarmuka.
+The `base` object stays intact, and `custom` is a copy with one change. This pattern matters in code that avoids changing data directly, like state in many UI libraries.
 
-## Salinan dangkal
+## Shallow copies
 
-Spread hanya menyalin satu lapis. Objek di dalamnya tetap dibagi antara asli dan salinan, sehingga mengubahnya lewat salinan ikut mengubah aslinya.
+Spread copies only one level. Objects inside are still shared between the original and the copy, so changing them through the copy changes the original too.
 
 ```js
 const original = { name: 'Sari', tags: ['a', 'b'] };
@@ -97,19 +97,19 @@ console.log(original.tags);
 [ 'a', 'b', 'c' ]
 ```
 
-Array `tags` dibagi, jadi `push` lewat salinan mengubah asli. Untuk salinan penuh, pakai `structuredClone`, seperti pada contoh, yang mengubah `deep` tanpa menyentuh `original`.
+The `tags` array is shared, so a `push` through the copy changes the original. For a full copy, use `structuredClone`, as in the example, which changes `deep` without touching `original`.
 
 ## Rest
 
-Tiga titik di sisi kiri mengumpulkan sisa. Itu berguna untuk mengambil beberapa properti dan menyimpan sisanya.
+Three dots on the left side collect the remainder. That is useful for taking a few properties and keeping the rest.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent bilang "menyalin objek dengan spread" padahal objeknya bersarang, uji: ubah properti di dalamnya lewat salinan dan cetak aslinya. Kalau ikut berubah, minta `structuredClone` atau salinan manual di tiap lapis.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent says it "copies the object with spread" but the object is nested, test it: change a property inside through the copy and print the original. If the original changes too, ask for `structuredClone` or a manual copy at each level.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Destructuring mengambil properti atau elemen ke variabel, dengan default dan penggantian nama.
-- Parameter berbentuk objek membuat panggilan lebih jelas daripada argumen posisi.
-- Spread membuat salinan dan menggabungkan, dan kunci yang belakangan menimpa.
-- Spread hanya dangkal, jadi pakai `structuredClone` untuk data bersarang.
+- Destructuring pulls properties or elements into variables, with defaults and renaming.
+- Object parameters make calls clearer than positional arguments.
+- Spread copies and merges, and later keys win.
+- Spread is shallow, so use `structuredClone` for nested data.

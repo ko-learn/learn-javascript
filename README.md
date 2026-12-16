@@ -1,6 +1,6 @@
 # Learn JavaScript
 
-An Indonesian-language website: Membaca kode JavaScript. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
+An English-language website: Membaca kode JavaScript. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The site is published at https://ko-learn.github.io/learn-javascript/.
 
@@ -23,12 +23,12 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `getting-started/` | Nilai dan Tipe, Fungsi dan Scope, Percabangan dan Perulangan |
-| `data/` | Array dan Iterasi, Objek dan JSON, Destructuring dan Spread, Tanggal dan Format dengan Intl |
-| `async/` | Promise dan async/await, Event Loop |
-| `modules/` | Modul ESM, npm dan package.json |
-| `errors/` | Error dan try/catch, Jebakan Umum JavaScript, Error Kustom dan Pesan yang Berguna |
-| `reading/` | Membaca Kode Buatan AI, Meninjau Diff dari Agent |
+| `getting-started/` | Values and Types, Functions and Scope, Conditions and Loops |
+| `data/` | Arrays and Iteration, Objects and JSON, Destructuring and Spread, Dates and Formatting with Intl |
+| `async/` | Promises and async/await, The Event Loop |
+| `modules/` | ESM Modules, npm and package.json |
+| `errors/` | Errors and try/catch, Common JavaScript Pitfalls, Custom Errors and Useful Messages |
+| `reading/` | Reading AI-Written Code, Reviewing a Diff from an Agent |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

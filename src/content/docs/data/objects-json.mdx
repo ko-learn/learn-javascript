@@ -1,19 +1,19 @@
 ---
-title: Objek dan JSON
-description: Membuat dan membaca objek, destructuring dan spread, optional chaining untuk data yang mungkin kosong, serta JSON.stringify dan JSON.parse untuk bertukar data.
+title: "Objects and JSON"
+description: "Create and read objects, destructuring and spread, optional chaining for data that may be missing, and JSON.stringify and JSON.parse for exchanging data."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Objek ialah cara JavaScript menyimpan data terstruktur, dan JSON ialah formatnya saat data bepergian lewat jaringan atau tersimpan di file. Respons API, konfigurasi, dan keluaran agent hampir selalu berbentuk ini.
+Objects are how JavaScript stores structured data, and JSON is their format when data travels over a network or sits in a file. API responses, configuration, and agent output almost always take this form.
 
-![Ilustrasi untuk bab Objek dan JSON](../../../assets/chapter-art/data-objects-json.svg)
+![Illustration for the chapter Objects and JSON](../../../assets/chapter-art/data-objects-json.svg)
 
-## Membaca dan menyusun objek
+## Reading and building objects
 
-Objek berisi pasangan kunci dan nilai. Destructuring mengambil beberapa nilai sekaligus ke variabel, dan spread `...` menyalin atau menggabungkan objek. Spread berguna untuk membuat versi baru tanpa mengubah yang lama.
+An object holds pairs of keys and values. Destructuring pulls several values into variables at once, and spread `...` copies or merges objects. Spread is useful for making a new version without changing the old one.
 
 ```js
 const user = { id: 7, name: 'Sari', city: 'Bandung' };
@@ -31,11 +31,11 @@ Sari Bandung
 { id: 7, name: 'Sari', city: 'Bandung' }
 ```
 
-`user` tetap utuh karena `updated` ialah objek baru. Perlu diingat bahwa spread hanya menyalin satu tingkat. Objek di dalam objek tetap dipakai bersama, jadi mengubahnya lewat salinan juga mengubah yang asli.
+`user` stays intact because `updated` is a new object. Keep in mind that spread copies only one level. Objects inside objects are still shared, so changing them through the copy also changes the original.
 
-## Data yang mungkin kosong
+## Data that may be missing
 
-Data dari luar sering nggak lengkap. Mengakses properti dari `undefined` melempar error yang menghentikan program. Optional chaining `?.` berhenti dengan tenang dan mengembalikan `undefined`, dan operator `??` memberi nilai pengganti hanya bila hasilnya `null` atau `undefined`.
+Data from outside is often incomplete. Reading a property of `undefined` throws an error that stops the program. Optional chaining `?.` stops quietly and returns `undefined`, and the `??` operator gives a replacement value only when the result is `null` or `undefined`.
 
 ```js
 const response = { data: { user: { name: 'Sari' } } };
@@ -54,11 +54,11 @@ anonymous
 10 0
 ```
 
-Baris terakhir menunjukkan beda penting: `||` menganggap `0` sebagai salah dan menggantinya dengan 10, tapi `??` menjaga `0` karena hanya mengganti `null` dan `undefined`. Untuk angka, string kosong, atau `false` yang sah, `??` hampir selalu pilihan yang benar.
+The last line shows an important difference: `||` treats `0` as false and replaces it with 10, but `??` keeps `0` because it only replaces `null` and `undefined`. For numbers, empty strings, or a legitimate `false`, `??` is almost always the right choice.
 
 ## JSON
 
-`JSON.stringify` mengubah objek jadi teks, dan `JSON.parse` mengembalikannya jadi objek. JSON lebih ketat dari objek JavaScript: kunci wajib memakai tanda kutip ganda, dan nilai seperti fungsi atau `undefined` dihilangkan. `JSON.parse` melempar error pada teks yang rusak, jadi bungkus dengan `try` bila datanya dari luar.
+`JSON.stringify` turns an object into text, and `JSON.parse` turns it back into an object. JSON is stricter than a JavaScript object: keys must use double quotes, and values like functions or `undefined` are dropped. `JSON.parse` throws an error on broken text, so wrap it in `try` when the data comes from outside.
 
 ```js
 const text = JSON.stringify({ id: 1, tags: ['a', 'b'], note: undefined, run() {} });
@@ -78,15 +78,15 @@ b
 SyntaxError
 ```
 
-Properti `note` dan `run` hilang saat di-stringify. Teks pada percobaan terakhir gagal di-parse karena kuncinya `name` nggak diberi tanda kutip, bentuk yang sering dihasilkan agent saat menulis JSON dengan tangan.
+The `note` and `run` properties disappear when stringified. The text in the last attempt fails to parse because the key `name` has no quotes, a form agents often produce when writing JSON by hand.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menulis atau mengubah file JSON, jalankan `node -e "JSON.parse(require('fs').readFileSync('file.json','utf8'))"` untuk memastikan masih valid. Cari `||` yang dipakai untuk nilai bawaan angka, dan akses bertingkat tanpa `?.` pada data dari API.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent writes or changes a JSON file, run `node -e "JSON.parse(require('fs').readFileSync('file.json','utf8'))"` to make sure it is still valid. Look for `||` used for numeric defaults, and nested access without `?.` on API data.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Destructuring mengambil nilai sekaligus, dan spread menyalin satu tingkat saja.
-- `?.` mencegah error pada data kosong, dan `??` mengganti hanya `null` dan `undefined`.
-- `JSON.stringify` menghilangkan fungsi dan `undefined`, dan `JSON.parse` melempar error pada teks rusak.
-- Bungkus `JSON.parse` dengan `try` untuk data dari luar.
+- Destructuring pulls values out at once, and spread copies only one level.
+- `?.` prevents errors on missing data, and `??` replaces only `null` and `undefined`.
+- `JSON.stringify` drops functions and `undefined`, and `JSON.parse` throws on broken text.
+- Wrap `JSON.parse` in `try` for data from outside.

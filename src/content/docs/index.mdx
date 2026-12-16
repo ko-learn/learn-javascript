@@ -1,17 +1,17 @@
 ---
 title: Learn JavaScript
-description: "Belajar JavaScript dan Node.js dalam bahasa Indonesia dengan fokus membaca dan meninjau kode: tipe data, fungsi, array, async, modul, error, dan jebakan umum kode buatan AI."
+description: "Learn JavaScript and Node.js in English with a focus on reading and reviewing code: data types, functions, arrays, async, modules, errors, and the common traps in AI-written code."
 template: splash
 hero:
-  tagline: JavaScript ialah bahasa yang paling sering ditulis AI agent. Belajar membacanya supaya kamu bisa meninjau hasilnya dengan percaya diri.
+  tagline: JavaScript is the language AI agents write most. Learn to read it so you can review the results with confidence.
   image:
     file: ../../assets/hero.svg
     alt: ""
   actions:
-    - text: Mulai belajar
+    - text: Start learning
       link: getting-started/values-types/
       icon: right-arrow
-    - text: Langsung ke Async
+    - text: Jump to Async
       link: async/promise-await/
       variant: minimal
 ---
@@ -19,32 +19,32 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>16</strong><span>bab pendek</span></div>
-	<div><strong>6</strong><span>bagian materi</span></div>
-	<div><strong>48</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>16</strong><span>short chapters</span></div>
+	<div><strong>6</strong><span>sections</span></div>
+	<div><strong>48</strong><span>code blocks to try</span></div>
 </div>
 
-## Isi materi
+## What is inside
 
 <div class="home-chapters">
 
 <section class="chap" data-section="getting-started" data-total="3">
 <img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Mulai
+### Getting started
 
-<p class="chap__desc">Nilai, tipe, fungsi, dan scope.</p>
-<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">Values, types, functions, and scope.</p>
+<p class="chap__meta">3 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Mulai">
-<form method="dialog" class="chap__dialog-head"><strong>Mulai</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Getting started chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Getting started</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="getting-started/values-types/" title="Tipe data dasar JavaScript, perbedaan const dan let, perbandingan === dengan ==, dan nilai falsy yang sering menipu saat membaca kode buatan AI.">Nilai dan Tipe</a><small>3 mnt</small></li>
-<li><a href="getting-started/functions-scope/" title="Cara menulis fungsi biasa dan arrow function, parameter bawaan, closure yang mengingat variabelnya, dan scope yang menentukan di mana sebuah variabel terlihat.">Fungsi dan Scope</a><small>3 mnt</small></li>
-<li><a href="getting-started/conditions-loops/" title="Membaca if, switch, perulangan for dan while, serta break dan continue, termasuk jebakan kondisi truthy dan falsy yang sering membuat kode AI terlihat benar padahal keliru.">Percabangan dan Perulangan</a><small>3 mnt</small></li>
+<li><a href="getting-started/values-types/" title="The basic JavaScript data types, the difference between const and let, comparing with === and ==, and the falsy values that often deceive when reading AI-written code.">Values and Types</a><small>3 min</small></li>
+<li><a href="getting-started/functions-scope/" title="How to write regular functions and arrow functions, default parameters, closures that remember their variables, and scope that decides where a variable is visible.">Functions and Scope</a><small>3 min</small></li>
+<li><a href="getting-started/conditions-loops/" title="Read if, switch, for and while loops, and break and continue, including the truthy and falsy traps that often make AI-written code look right when it is wrong.">Conditions and Loops</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -56,19 +56,19 @@ import { Icon } from '@astrojs/starlight/components';
 
 ### Data
 
-<p class="chap__desc">Array, iterasi, objek, dan JSON.</p>
-<p class="chap__meta">4 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">Arrays, iteration, objects, and JSON.</p>
+<p class="chap__meta">4 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 4 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 4 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Data">
-<form method="dialog" class="chap__dialog-head"><strong>Data</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Data chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Data</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="data/arrays-iteration/" title="Mengolah daftar data dengan map, filter, reduce, find, dan some, serta kapan sort mengubah array asli dan kenapa itu perlu diwaspadai.">Array dan Iterasi</a><small>3 mnt</small></li>
-<li><a href="data/objects-json/" title="Membuat dan membaca objek, destructuring dan spread, optional chaining untuk data yang mungkin kosong, serta JSON.stringify dan JSON.parse untuk bertukar data.">Objek dan JSON</a><small>3 mnt</small></li>
-<li><a href="data/destructuring-spread/" title="Mengambil nilai dari objek dan array dengan sintaks ringkas, menyalin dan menggabungkan data tanpa mengubah aslinya, serta memahami kenapa salinan spread hanya dangkal.">Destructuring dan Spread</a><small>3 mnt</small></li>
-<li><a href="data/dates-intl/" title="Bekerja dengan Date tanpa terjebak zona waktu, membandingkan dan menghitung selisih hari, serta memformat angka dan tanggal sesuai bahasa dengan Intl tanpa pustaka tambahan.">Tanggal dan Format dengan Intl</a><small>3 mnt</small></li>
+<li><a href="data/arrays-iteration/" title="Process lists of data with map, filter, reduce, find, and some, and learn when sort changes the original array and why that deserves attention.">Arrays and Iteration</a><small>3 min</small></li>
+<li><a href="data/objects-json/" title="Create and read objects, destructuring and spread, optional chaining for data that may be missing, and JSON.stringify and JSON.parse for exchanging data.">Objects and JSON</a><small>3 min</small></li>
+<li><a href="data/destructuring-spread/" title="Pull values out of objects and arrays with short syntax, copy and merge data without changing the original, and understand why a spread copy is only shallow.">Destructuring and Spread</a><small>3 min</small></li>
+<li><a href="data/dates-intl/" title="Work with Date without falling into time zone traps, compare dates and count days between them, and format numbers and dates by locale with Intl and no extra library.">Dates and Formatting with Intl</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -80,17 +80,17 @@ import { Icon } from '@astrojs/starlight/components';
 
 ### Async
 
-<p class="chap__desc">Promise, await, dan event loop.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">Promises, await, and the event loop.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Async">
-<form method="dialog" class="chap__dialog-head"><strong>Async</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Async chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Async</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="async/promise-await/" title="Memahami promise sebagai nilai yang datang nanti, menulis async/await, menjalankan pekerjaan paralel dengan Promise.all, dan bug await yang terlupa.">Promise dan async/await</a><small>3 mnt</small></li>
-<li><a href="async/event-loop/" title="Cara JavaScript menjalankan satu hal pada satu waktu, urutan eksekusi kode sinkron, microtask promise, dan setTimeout, serta kenapa loop berat membekukan program.">Event Loop</a><small>3 mnt</small></li>
+<li><a href="async/promise-await/" title="Understand a promise as a value that arrives later, write async/await, run parallel work with Promise.all, and spot the bug of a forgotten await.">Promises and async/await</a><small>3 min</small></li>
+<li><a href="async/event-loop/" title="How JavaScript does one thing at a time, the order of synchronous code, promise microtasks, and setTimeout, and why a heavy loop freezes the program.">The Event Loop</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -100,19 +100,19 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="modules" data-total="2">
 <img class="chap__art" src="sections/modules.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Modul
+### Modules
 
-<p class="chap__desc">Modul ES dan package.json.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__desc">ES modules and package.json.</p>
+<p class="chap__meta">2 chapters · about 5 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Modul">
-<form method="dialog" class="chap__dialog-head"><strong>Modul</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Modules chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Modules</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="modules/esm-modules/" title="Membagi kode ke beberapa file dengan import dan export, perbedaan export bernama dan default, ekstensi file di Node, serta error umum saat modul gagal dimuat.">Modul ESM</a><small>3 mnt</small></li>
-<li><a href="modules/npm-package-json/" title="Membaca package.json, bedanya dependencies dan devDependencies, versi dengan caret, lockfile, scripts, dan kenapa memasang paket sembarang dari agent perlu diperiksa.">npm dan package.json</a><small>3 mnt</small></li>
+<li><a href="modules/esm-modules/" title="Split code across several files with import and export, the difference between named and default exports, file extensions in Node, and common errors when a module fails to load.">ESM Modules</a><small>3 min</small></li>
+<li><a href="modules/npm-package-json/" title="Read package.json, the difference between dependencies and devDependencies, caret versions, the lockfile, scripts, and why packages an agent installs at random deserve a check.">npm and package.json</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -122,20 +122,20 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="errors" data-total="3">
 <img class="chap__art" src="sections/errors.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Error
+### Errors
 
-<p class="chap__desc">try/catch dan jebakan yang sering muncul.</p>
-<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">try/catch and the traps that show up often.</p>
+<p class="chap__meta">3 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 3 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Error">
-<form method="dialog" class="chap__dialog-head"><strong>Error</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Errors chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Errors</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="errors/try-catch/" title="Cara JavaScript melaporkan kegagalan lewat Error, menangkapnya dengan try/catch/finally, melempar error yang bermakna, dan menangani error di kode async.">Error dan try/catch</a><small>3 mnt</small></li>
-<li><a href="errors/common-pitfalls/" title="Kumpulan perilaku JavaScript yang sering menipu, seperti perbandingan floating point, this yang hilang, mutasi bersama, dan konversi angka, yang sering lolos di kode buatan AI.">Jebakan Umum JavaScript</a><small>3 mnt</small></li>
-<li><a href="errors/custom-errors/" title="Membuat kelas error sendiri dengan konteks tambahan, membedakannya dengan instanceof, dan menyambung penyebab asli dengan cause supaya sumber masalah tetap terlacak.">Error Kustom dan Pesan yang Berguna</a><small>3 mnt</small></li>
+<li><a href="errors/try-catch/" title="How JavaScript reports failure through Errors, catching it with try/catch/finally, throwing meaningful errors, and handling errors in async code.">Errors and try/catch</a><small>3 min</small></li>
+<li><a href="errors/common-pitfalls/" title="A collection of JavaScript behaviors that often deceive, like floating point comparison, a lost this, shared mutation, and number conversion, which often slip through in AI-written code.">Common JavaScript Pitfalls</a><small>3 min</small></li>
+<li><a href="errors/custom-errors/" title="Create your own error classes with extra context, tell them apart with instanceof, and chain the original cause with cause so the source of a problem stays traceable.">Custom Errors and Useful Messages</a><small>3 min</small></li>
 </ol>
 
 </dialog>
@@ -145,19 +145,19 @@ import { Icon } from '@astrojs/starlight/components';
 <section class="chap" data-section="reading" data-total="2">
 <img class="chap__art" src="sections/reading.svg" alt="" width="240" height="96" loading="lazy" />
 
-### Membaca Kode
+### Reading code
 
-<p class="chap__desc">Meninjau kode AI dan membaca diff.</p>
-<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__desc">Reviewing AI code and reading diffs.</p>
+<p class="chap__meta">2 chapters · about 10 min<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>View 2 chapters</button>
 
-<dialog class="chap__dialog" aria-label="Daftar bab Membaca Kode">
-<form method="dialog" class="chap__dialog-head"><strong>Membaca Kode</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+<dialog class="chap__dialog" aria-label="Reading code chapters">
+<form method="dialog" class="chap__dialog-head"><strong>Reading code</strong><button type="submit" aria-label="Close">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="reading/reading-ai-code/" title="Cara membaca kode JavaScript dari agent secara terstruktur, dari titik masuk dan alur data sampai pola yang mencurigakan, dengan pemindai sederhana untuk tanda bahaya umum.">Membaca Kode Buatan AI</a><small>4 mnt</small></li>
-<li><a href="reading/review-diff/" title="Cara meninjau perubahan kode dengan git diff, menilai ukuran dan cakupan perubahan, memeriksa tes yang ikut berubah, dan menentukan kapan perubahan perlu ditolak.">Meninjau Diff dari Agent</a><small>4 mnt</small></li>
+<li><a href="reading/reading-ai-code/" title="How to read JavaScript from an agent in a structured way, from the entry point and data flow to suspicious patterns, with a simple scanner for common warning signs.">Reading AI-Written Code</a><small>4 min</small></li>
+<li><a href="reading/review-diff/" title="How to review code changes with git diff, judge the size and scope of a change, check the tests that changed with it, and decide when a change should be rejected.">Reviewing a Diff from an Agent</a><small>4 min</small></li>
 </ol>
 
 </dialog>
@@ -170,11 +170,11 @@ import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-sample__text">
 
-## Seperti ini isi babnya
+## What a chapter looks like
 
-Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
+Every chapter has examples you can run, with their output.
 
-<a class="sample-link" href="async/event-loop/">Dari bab Event Loop</a>
+<a class="sample-link" href="async/event-loop/">From the chapter The Event Loop</a>
 
 </div>
 
@@ -182,52 +182,52 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 </div>
 
-## Cocok untuk siapa
+## Who this is for
 
 <div class="fit">
-<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Developer yang meninjau kode dari AI agent</li><li>Pemula JavaScript</li><li>Yang pindah dari bahasa lain</li></ul></div>
-<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>Node.js 22 ke atas</li><li>Editor teks dan terminal</li><li>Semua contoh jalan tanpa library</li></ul></div>
-<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Bisa membaca kode JavaScript modern</li><li>Mengenali jebakan umum</li><li>Bisa meninjau diff dengan kritis</li></ul></div>
+<div><Icon name="open-book" /><strong>Good for</strong><ul><li>Developers who review code from AI agents</li><li>JavaScript beginners</li><li>People moving from another language</li></ul></div>
+<div><Icon name="setting" /><strong>What you need</strong><ul><li>Node.js 22 or newer</li><li>A text editor and a terminal</li><li>Every example runs without a library</li></ul></div>
+<div><Icon name="approve-check" /><strong>When you finish</strong><ul><li>Read modern JavaScript code</li><li>Recognize the common traps</li><li>Review a diff critically</li></ul></div>
 </div>
 
-## Jalur belajar
+## Learning path
 
 <ol class="path">
-<li><strong>Mulai</strong><span><a href="getting-started/values-types/">Nilai dan Tipe</a><a href="getting-started/functions-scope/">Fungsi dan Scope</a><a href="getting-started/conditions-loops/">Percabangan dan Perulangan</a></span></li>
-<li><strong>Data</strong><span><a href="data/arrays-iteration/">Array dan Iterasi</a><a href="data/objects-json/">Objek dan JSON</a><a href="data/destructuring-spread/">Destructuring dan Spread</a></span></li>
-<li><strong>Async</strong><span><a href="async/promise-await/">Promise dan async/await</a><a href="async/event-loop/">Event Loop</a></span></li>
-<li><strong>Modul</strong><span><a href="modules/esm-modules/">Modul ESM</a><a href="modules/npm-package-json/">npm dan package.json</a></span></li>
-<li><strong>Error</strong><span><a href="errors/try-catch/">Error dan try/catch</a><a href="errors/common-pitfalls/">Jebakan Umum JavaScript</a><a href="errors/custom-errors/">Error Kustom dan Pesan yang Berguna</a></span></li>
-<li><strong>Membaca Kode</strong><span><a href="reading/reading-ai-code/">Membaca Kode Buatan AI</a><a href="reading/review-diff/">Meninjau Diff dari Agent</a></span></li>
+<li><strong>Getting started</strong><span><a href="getting-started/values-types/">Values and Types</a><a href="getting-started/functions-scope/">Functions and Scope</a><a href="getting-started/conditions-loops/">Conditions and Loops</a></span></li>
+<li><strong>Data</strong><span><a href="data/arrays-iteration/">Arrays and Iteration</a><a href="data/objects-json/">Objects and JSON</a><a href="data/destructuring-spread/">Destructuring and Spread</a></span></li>
+<li><strong>Async</strong><span><a href="async/promise-await/">Promises and async/await</a><a href="async/event-loop/">The Event Loop</a></span></li>
+<li><strong>Modules</strong><span><a href="modules/esm-modules/">ESM Modules</a><a href="modules/npm-package-json/">npm and package.json</a></span></li>
+<li><strong>Errors</strong><span><a href="errors/try-catch/">Errors and try/catch</a><a href="errors/common-pitfalls/">Common JavaScript Pitfalls</a><a href="errors/custom-errors/">Custom Errors and Useful Messages</a></span></li>
+<li><strong>Reading code</strong><span><a href="reading/reading-ai-code/">Reading AI-Written Code</a><a href="reading/review-diff/">Reviewing a Diff from an Agent</a></span></li>
 </ol>
 
-## Cara belajar di sini
+## How learning works here
 
 <div class="how">
-<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 3 menit per bab</span></div>
-<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
-<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
-<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
+<div><Icon name="document" /><strong>Short chapters</strong><span>About 3 minutes each</span></div>
+<div><Icon name="laptop" /><strong>Runnable</strong><span>Examples run on your computer</span></div>
+<div><Icon name="approve-check" /><strong>Output checked</strong><span>Compare results line by line</span></div>
+<div><Icon name="star" /><strong>Progress saved</strong><span>Finished chapters get a tick in your browser</span></div>
 </div>
 
-## Pertanyaan umum
+## FAQ
 
 <div class="faq">
 <details>
-<summary>Apakah ini kursus JavaScript lengkap?</summary>
-<p>Bukan. Fokusnya fondasi yang cukup untuk membaca dan meninjau kode, bukan seluruh bahasa.</p>
+<summary>Is this a complete JavaScript course?</summary>
+<p>No. It covers enough of the basics to read and review code, not the whole language.</p>
 </details>
 <details>
-<summary>Bagaimana dengan TypeScript?</summary>
-<p>Konsep di sini berlaku sama. Tipe statis bisa kamu pelajari sesudahnya.</p>
+<summary>What about TypeScript?</summary>
+<p>The concepts here apply the same way. You can learn static types afterwards.</p>
 </details>
 <details>
-<summary>Apakah ada front-end dan DOM?</summary>
-<p>Belum. Fokus ke bahasa dan Node.js.</p>
+<summary>Is front-end and the DOM covered?</summary>
+<p>Not yet. The focus is the language and Node.js.</p>
 </details>
 </div>
 
 <div class="cta">
-<div><strong>Mulai dari bab 1</strong><span>Nilai dan Tipe</span></div>
-<a href="getting-started/values-types/">Buka bab</a>
+<div><strong>Start with chapter 1</strong><span>Values and Types</span></div>
+<a href="getting-started/values-types/">Open chapter</a>
 </div>

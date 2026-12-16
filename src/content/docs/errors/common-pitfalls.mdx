@@ -1,19 +1,19 @@
 ---
-title: Jebakan Umum JavaScript
-description: Kumpulan perilaku JavaScript yang sering menipu, seperti perbandingan floating point, this yang hilang, mutasi bersama, dan konversi angka, yang sering lolos di kode buatan AI.
+title: "Common JavaScript Pitfalls"
+description: "A collection of JavaScript behaviors that often deceive, like floating point comparison, a lost this, shared mutation, and number conversion, which often slip through in AI-written code."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Setiap bahasa punya sudut yang licin. JavaScript punya beberapa yang terkenal, dan agent pun jatuh ke sana, karena kodenya tampak benar dan lolos tes sederhana. Mengenalinya membuat kamu curiga di tempat yang tepat.
+Every language has slippery corners. JavaScript has a few famous ones, and agents fall into them too, because the code looks right and passes simple tests. Knowing them makes you suspicious in the right places.
 
-![Ilustrasi untuk bab Jebakan Umum JavaScript](../../../assets/chapter-art/errors-common-pitfalls.svg)
+![Illustration for the chapter Common JavaScript Pitfalls](../../../assets/chapter-art/errors-common-pitfalls.svg)
 
-## Angka desimal
+## Decimal numbers
 
-Angka JavaScript disimpan sebagai floating point biner, jadi banyak pecahan desimal nggak tepat. Hasilnya `0.1 + 0.2` bukan `0.3`. Untuk uang, hindari desimal: simpan dalam satuan terkecil (sen atau rupiah bulat) sebagai bilangan bulat, atau gunakan pustaka khusus.
+JavaScript numbers are stored as binary floating point, so many decimal fractions aren't exact. That is why `0.1 + 0.2` isn't `0.3`. For money, avoid decimals: store it in the smallest unit (cents or whole rupiah) as an integer, or use a dedicated library.
 
 ```js
 console.log(0.1 + 0.2);
@@ -31,11 +31,11 @@ true
 36500
 ```
 
-Perbandingan selisih dengan `Number.EPSILON` ialah cara aman membandingkan desimal. Dan perhatikan baris keempat: harapanmu 1.01, tapi hasilnya 1.00. Menghitung dalam bilangan bulat, seperti pada baris terakhir, menghindari semua masalah itu.
+Comparing the difference against `Number.EPSILON` is a safe way to compare decimals. And look at the fourth line: you expect 1.01, but the result is 1.00. Calculating in integers, as on the last line, avoids all of those problems.
 
-## this yang hilang
+## A lost this
 
-Nilai `this` di fungsi biasa ditentukan oleh cara fungsi dipanggil, bukan tempat ia ditulis. Saat method dilepas dari objeknya, misalnya dioper sebagai callback, `this` hilang. Arrow function nggak punya `this` sendiri dan memakai milik lingkungan luarnya, jadi aman untuk callback.
+The value of `this` in a regular function is decided by how the function is called, not where it is written. When a method is detached from its object, for example passed as a callback, `this` is lost. An arrow function has no `this` of its own and uses the one from its surroundings, so it is safe for callbacks.
 
 ```js
 const counter = {
@@ -62,11 +62,11 @@ TypeError
 [ 2, 3 ]
 ```
 
-Fungsi yang dilepas gagal karena `this` jadi `undefined` di modul ESM. Membungkusnya dalam arrow function, atau memakai `counter.inc.bind(counter)`, menjaga hubungannya.
+The detached function fails because `this` is `undefined` in an ESM module. Wrapping it in an arrow function, or using `counter.inc.bind(counter)`, keeps the connection.
 
-## Mutasi yang dibagi
+## Shared mutation
 
-Objek dan array dioper sebagai rujukan, bukan salinan. Dua variabel yang menunjuk objek sama saling memengaruhi. Fungsi yang mengubah argumennya juga mengubah milik pemanggil. Gunakan salinan (`{ ...obj }`, `[...arr]`, atau `structuredClone` untuk salinan dalam) bila perubahan nggak boleh bocor.
+Objects and arrays are passed by reference, not copied. Two variables pointing at the same object affect each other. A function that changes its argument also changes the caller's. Use copies (`{ ...obj }`, `[...arr]`, or `structuredClone` for a deep copy) when a change must not leak.
 
 ```js
 const original = { name: 'Sari', tags: ['a'] };
@@ -87,15 +87,15 @@ true false
 42 NaN 8 7
 ```
 
-Salinan dangkal `shallow` masih berbagi array `tags` dengan aslinya, tapi `deep` terpisah sepenuhnya. Baris terakhir mengingatkan bahwa `parseInt` membaca angka di awal teks dan mengabaikan sisanya, sementara `Number` menolak seluruh teks yang bukan angka murni.
+The shallow copy `shallow` still shares the `tags` array with the original, but `deep` is fully separate. The last line is a reminder that `parseInt` reads the number at the start of the text and ignores the rest, while `Number` rejects any text that isn't purely a number.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Untuk kode yang menghitung uang, minta tes dengan nilai seperti 0.1 + 0.2 dan pembulatan. Cari method yang dioper sebagai callback tanpa `bind`, dan fungsi yang mengubah argumennya (`push`, `sort`, `splice`, atau penugasan ke properti masuk) padahal pemanggil nggak mengira itu.
+<Aside type="tip" title="If an AI agent does the work">
+For code that calculates money, ask for tests with values like 0.1 + 0.2 and rounding. Look for methods passed as callbacks without `bind`, and functions that change their argument (`push`, `sort`, `splice`, or assignment to incoming properties) when the caller doesn't expect it.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Desimal floating point nggak tepat, jadi hitung uang dalam bilangan bulat.
-- `this` ditentukan saat pemanggilan, dan arrow function mewarisinya dari luar.
-- Objek dan array dioper sebagai rujukan, dan spread hanya menyalin satu tingkat.
-- `structuredClone` membuat salinan dalam, dan `Number` lebih ketat daripada `parseInt`.
+- Floating point decimals aren't exact, so calculate money in integers.
+- `this` is decided at call time, and arrow functions inherit it from outside.
+- Objects and arrays are passed by reference, and spread copies only one level.
+- `structuredClone` makes a deep copy, and `Number` is stricter than `parseInt`.

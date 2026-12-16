@@ -1,19 +1,19 @@
 ---
-title: Promise dan async/await
-description: Memahami promise sebagai nilai yang datang nanti, menulis async/await, menjalankan pekerjaan paralel dengan Promise.all, dan bug await yang terlupa.
+title: "Promises and async/await"
+description: "Understand a promise as a value that arrives later, write async/await, run parallel work with Promise.all, and spot the bug of a forgotten await."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Hampir semua pekerjaan nyata menunggu sesuatu: respons API, pembacaan file, balasan model AI. JavaScript menangani penantian itu dengan promise, dan kode agent dipenuhi `async` dan `await`. Salah paham di sini menghasilkan bug yang diam-diam.
+Almost all real work waits for something: an API response, a file read, a reply from an AI model. JavaScript handles that waiting with promises, and agent code is full of `async` and `await`. Getting this wrong produces quiet bugs.
 
-![Ilustrasi untuk bab Promise dan async/await](../../../assets/chapter-art/async-promise-await.svg)
+![Illustration for the chapter Promises and async/await](../../../assets/chapter-art/async-promise-await.svg)
 
-## Promise dan await
+## Promise and await
 
-Promise ialah objek yang mewakili hasil yang belum tersedia. Ia bisa berhasil (resolved) atau gagal (rejected). Fungsi `async` selalu mengembalikan promise, dan `await` menunggu promise selesai lalu memberikan nilainya, tanpa memblokir program lain. Contoh berikut memakai penundaan buatan supaya hasilnya bisa diuji tanpa jaringan.
+A promise is an object that stands for a result that isn't available yet. It can succeed (resolved) or fail (rejected). An `async` function always returns a promise, and `await` waits for a promise to settle and then gives you its value, without blocking the rest of the program. The example below uses an artificial delay so the result can be tested without a network.
 
 ```js
 const sleep = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
@@ -33,11 +33,11 @@ console.log(getUser(7) instanceof Promise);
 true
 ```
 
-Tanpa `await`, `getUser(7)` mengembalikan promise, bukan objek. Itu bug yang paling sering: lupa `await` membuat kode menerima promise sebagai data, dan hasilnya berupa `Promise { <pending> }` atau properti yang `undefined`.
+Without `await`, `getUser(7)` returns a promise, not an object. That is the most common bug: forgetting `await` makes the code take a promise as data, and the result is `Promise { <pending> }` or properties that are `undefined`.
 
-## Berurutan atau paralel
+## Sequential or parallel
 
-Dua `await` berturutan berjalan satu per satu, jadi waktunya dijumlahkan. Kalau pekerjaan itu nggak saling bergantung, mulai semuanya sekaligus lalu tunggu bersama dengan `Promise.all`. Waktunya jadi sebesar yang paling lama saja.
+Two `await`s in a row run one by one, so their times add up. If the jobs don't depend on each other, start them all at once and wait together with `Promise.all`. The time becomes only as long as the slowest one.
 
 ```js
 const sleep = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
@@ -58,11 +58,11 @@ sequential >= 200ms: true
 parallel < 190ms: true [ 'a', 'b' ]
 ```
 
-Perhatikan bahwa `Promise.all` gagal begitu satu promise gagal. Untuk mengumpulkan semua hasil walau sebagian gagal, pakai `Promise.allSettled`, yang melaporkan status tiap promise.
+Note that `Promise.all` fails as soon as one promise fails. To collect every result even when some fail, use `Promise.allSettled`, which reports the status of each promise.
 
-## await di dalam loop dan forEach
+## await inside a loop and forEach
 
-Dua pola menipu perlu kamu kenali. Pertama, `await` di dalam `for...of` berjalan berurutan, yang benar bila urutan penting dan boros bila nggak. Kedua, `forEach` nggak menunggu fungsi async di dalamnya: loop selesai seketika, dan pekerjaannya masih berjalan di belakang.
+Two deceptive patterns are worth recognizing. First, `await` inside `for...of` runs in sequence, which is right when order matters and wasteful when it doesn't. Second, `forEach` doesn't wait for the async function inside it: the loop ends instantly, and the work is still running in the background.
 
 ```js
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -83,15 +83,15 @@ after forEach: []
 later: [ 1, 2, 3 ]
 ```
 
-Setelah `forEach`, array `done` masih kosong. Kode sesudahnya yang mengira semua sudah selesai akan salah. Gunakan `for...of` dengan `await`, atau `await Promise.all(items.map(async ...))`.
+After `forEach`, the `done` array is still empty. Code after it that assumes everything is finished will be wrong. Use `for...of` with `await`, or `await Promise.all(items.map(async ...))`.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Cari `forEach(async`, pemanggilan fungsi async tanpa `await`, dan `await` berturutan yang sebenarnya bebas. Aktifkan aturan ESLint `no-floating-promises`, atau minta agent menjalankan tes dengan data yang membutuhkan waktu supaya bug urutan terlihat.
+<Aside type="tip" title="If an AI agent does the work">
+Look for `forEach(async`, async function calls without `await`, and consecutive `await`s that are actually independent. Turn on the ESLint rule `no-floating-promises`, or ask the agent to run tests with data that takes time, so ordering bugs become visible.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Fungsi `async` mengembalikan promise, dan `await` mengambil nilainya saat sudah siap.
-- Lupa `await` membuat kode menerima promise sebagai data.
-- `Promise.all` menjalankan pekerjaan independen secara paralel, dan `allSettled` mengumpulkan semua hasil.
-- `forEach(async ...)` nggak ditunggu, jadi gunakan `for...of` atau `Promise.all` dengan `map`.
+- An `async` function returns a promise, and `await` takes its value once it is ready.
+- Forgetting `await` makes the code take a promise as data.
+- `Promise.all` runs independent work in parallel, and `allSettled` collects every result.
+- `forEach(async ...)` isn't awaited, so use `for...of` or `Promise.all` with `map`.

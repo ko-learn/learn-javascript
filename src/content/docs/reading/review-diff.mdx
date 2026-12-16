@@ -1,24 +1,24 @@
 ---
-title: Meninjau Diff dari Agent
-description: Cara meninjau perubahan kode dengan git diff, menilai ukuran dan cakupan perubahan, memeriksa tes yang ikut berubah, dan menentukan kapan perubahan perlu ditolak.
+title: "Reviewing a Diff from an Agent"
+description: "How to review code changes with git diff, judge the size and scope of a change, check the tests that changed with it, and decide when a change should be rejected."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Setelah agent selesai, hasil kerjanya berupa diff: daftar baris yang ditambah dan dihapus. Meninjau diff dengan baik ialah keterampilan paling berguna di era agent, karena di situlah kamu memutuskan apa yang masuk ke proyekmu.
+When an agent finishes, its work comes back as a diff: a list of lines added and removed. Reviewing a diff well is the most useful skill in the age of agents, because that is where you decide what goes into your project.
 
-![Ilustrasi untuk bab Meninjau Diff dari Agent](../../../assets/chapter-art/reading-review-diff.svg)
+![Illustration for the chapter Reviewing a Diff from an Agent](../../../assets/chapter-art/reading-review-diff.svg)
 
-## Mulai dari gambaran besar
+## Start with the big picture
 
-Sebelum membaca baris demi baris, lihat ukurannya. `git diff --stat` menampilkan file apa saja yang berubah dan seberapa banyak. Dari situ kamu bisa menilai: apakah file yang berubah masuk akal untuk tugasnya? Tugas "perbaiki bug tombol" yang menyentuh dua puluh file, konfigurasi build, dan lockfile layak dicurigai.
+Before reading line by line, look at the size. `git diff --stat` shows which files changed and by how much. From that you can judge: do the changed files make sense for the task? A task like "fix the button bug" that touches twenty files, the build config, and the lockfile deserves suspicion.
 
 ```bash
 git init -q -b main
-git config user.email "kamu@example.com"
-git config user.name "Kamu"
+git config user.email "you@example.com"
+git config user.name "You"
 mkdir -p src
 printf 'export const total = (items) => items.reduce((s, i) => s + i.price, 0);\n' > src/cart.js
 printf 'import { total } from "./cart.js";\nconsole.log(total([{ price: 5 }, { price: 7 }]));\n' > src/test.js
@@ -34,11 +34,11 @@ git diff --stat
  2 files changed, 2 insertions(+), 2 deletions(-)
 ```
 
-Dua file berubah, dan keduanya masuk akal: logika dan tes. Perhatikan bahwa tes ikut diubah. Itu wajar bila fungsinya menambah fitur, tapi perlu dicek apakah tesnya diperkuat atau malah dilonggarkan.
+Two files changed, and both make sense: the logic and its test. Notice that the test changed too. That is natural when the function gains a feature, but you need to check whether the test was strengthened or loosened.
 
-## Baca perubahannya
+## Read the change
 
-Lalu baca `git diff` itu sendiri. Untuk setiap perubahan, tanyakan tiga hal: apakah ini perlu untuk tugasnya, apakah ia benar, dan apa yang mungkin rusak di tempat lain. Perhatikan baris yang dihapus sama seriusnya dengan yang ditambah: penghapusan tes, penghapusan validasi, dan penghapusan penanganan error ialah tanda bahaya.
+Then read the `git diff` itself. For every change, ask three things: is it needed for the task, is it correct, and what might break elsewhere. Pay as much attention to removed lines as to added ones: a deleted test, deleted validation, and deleted error handling are warning signs.
 
 ```bash
 git diff -U0 | grep -E '^[+-][^+-]'
@@ -51,21 +51,21 @@ git diff -U0 | grep -E '^[+-][^+-]'
 +console.log(total([{ price: 5, qty: 2 }, { price: 7 }]));
 ```
 
-Opsi `-U0` menghilangkan baris konteks, dan `grep` menyisakan hanya baris tambah dan hapus. Pada diff sungguhan, pola yang sama membantu memindai cepat: lihat apa yang dihapus, lalu apa penggantinya.
+The `-U0` option removes context lines, and `grep` keeps only the added and removed lines. On a real diff, the same pattern helps with a quick scan: see what was removed, then what replaced it.
 
-## Kapan menolak
+## When to reject
 
-Tolak atau minta perbaikan bila perubahan jauh melampaui tugas, ada tes yang dihapus atau dilonggarkan tanpa alasan, ada rahasia atau path pribadi yang masuk, perubahan pada konfigurasi CI atau izin yang nggak diminta, atau kamu nggak bisa menjelaskan apa yang dilakukan suatu bagian. Perubahan kecil yang fokus lebih mudah ditinjau dan lebih aman, jadi dorong agent mengerjakan satu hal per perubahan.
+Reject or ask for a fix when a change goes far beyond the task, a test was deleted or loosened for no reason, a secret or personal path got in, there are changes to CI config or permissions nobody asked for, or you can't explain what a part does. A small, focused change is easier to review and safer, so push the agent to do one thing per change.
 
-Kamu juga boleh meminta pemecahan: "pisahkan perbaikan bug dari refactor." Dua perubahan kecil yang jelas lebih berharga daripada satu perubahan besar yang nggak bisa kamu pegang.
+You can also ask for a split: "separate the bug fix from the refactor." Two small, clear changes are worth more than one big change you can't get a grip on.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Rutinitas tinjauan: `git status` (ada file tak dikenal?), `git diff --stat` (ukuran masuk akal?), `git diff` pada file tes (ada yang dilonggarkan?), lalu jalankan tes sendiri. Cari `.only`, `.skip`, `TODO`, dan `console.log` yang tertinggal sebelum menyetujui commit.
+<Aside type="tip" title="If an AI agent does the work">
+A review routine: `git status` (any unknown files?), `git diff --stat` (is the size reasonable?), `git diff` on the test files (was anything loosened?), then run the tests yourself. Look for leftover `.only`, `.skip`, `TODO`, and `console.log` before approving the commit.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Mulai dari `git diff --stat` untuk menilai ukuran dan cakupan perubahan.
-- Baca baris yang dihapus sama seriusnya dengan yang ditambah, terutama tes dan validasi.
-- Tolak perubahan yang melampaui tugas, melonggarkan tes, atau nggak bisa kamu jelaskan.
-- Minta agent memecah perubahan besar jadi beberapa perubahan kecil yang fokus.
+- Start with `git diff --stat` to judge the size and scope of a change.
+- Read removed lines as seriously as added ones, especially tests and validation.
+- Reject changes that go beyond the task, loosen tests, or that you can't explain.
+- Ask the agent to split a big change into several small, focused ones.

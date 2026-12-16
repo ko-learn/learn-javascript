@@ -1,19 +1,19 @@
 ---
-title: Percabangan dan Perulangan
-description: Membaca if, switch, perulangan for dan while, serta break dan continue, termasuk jebakan kondisi truthy dan falsy yang sering membuat kode AI terlihat benar padahal keliru.
+title: "Conditions and Loops"
+description: "Read if, switch, for and while loops, and break and continue, including the truthy and falsy traps that often make AI-written code look right when it is wrong."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Hampir semua program berisi dua hal: memilih jalur dan mengulang pekerjaan. Kalau kamu bisa membaca `if` dan perulangan dengan lancar, sebagian besar kode di dunia nyata jadi terbaca.
+Almost every program does two things: choose a path and repeat work. If you can read `if` and loops fluently, most real-world code becomes readable.
 
-![Ilustrasi untuk bab Percabangan dan Perulangan](../../../assets/chapter-art/getting-started-conditions-loops.svg)
+![Illustration for the chapter Conditions and Loops](../../../assets/chapter-art/getting-started-conditions-loops.svg)
 
-## if dan else
+## if and else
 
-`if` menjalankan blok kalau kondisinya benar. `else if` dan `else` menangani sisanya. Kondisi dicek dari atas ke bawah dan berhenti di yang pertama cocok, jadi urutannya penting.
+`if` runs a block when its condition is true. `else if` and `else` handle the rest. Conditions are checked from top to bottom and stop at the first match, so order matters.
 
 ```js
 function gradeFor(score) {
@@ -30,18 +30,18 @@ console.log(gradeFor(95), gradeFor(80), gradeFor(60), gradeFor(10));
 A B C D
 ```
 
-Kalau urutannya dibalik, skor 95 akan memenuhi `score >= 60` lebih dulu dan menghasilkan C. Saat membaca rantai kondisi, tanyakan apakah urutannya dari yang paling sempit ke yang paling luas.
+If the order were reversed, a score of 95 would meet `score >= 60` first and produce a C. When you read a chain of conditions, ask whether it goes from the narrowest case to the widest.
 
-## Truthy dan falsy
+## Truthy and falsy
 
-JavaScript mengubah nilai apa pun menjadi benar atau salah di dalam kondisi. Nilai yang dianggap salah: `false`, `0`, `""`, `null`, `undefined`, dan `NaN`. Sisanya benar, termasuk `"0"` dan array kosong. Di sinilah bug halus lahir.
+JavaScript turns any value into true or false inside a condition. The values treated as false are `false`, `0`, `""`, `null`, `undefined`, and `NaN`. Everything else is true, including `"0"` and an empty array. This is where subtle bugs are born.
 
 ```js
 const stock = 0;
 if (stock) {
-  console.log('ada stok');
+  console.log('in stock');
 } else {
-  console.log('dianggap kosong');
+  console.log('treated as empty');
 }
 
 const quantity = stock ?? 10;
@@ -50,39 +50,39 @@ console.log(quantity, quantityOr);
 ```
 
 ```text
-dianggap kosong
+treated as empty
 0 10
 ```
 
-Operator `??` hanya mengganti `null` dan `undefined`, jadi nol tetap nol. Operator `||` mengganti semua nilai falsy, sehingga stok 0 berubah menjadi 10. Untuk nilai default pada angka, `??` hampir selalu yang kamu maksud.
+The `??` operator only replaces `null` and `undefined`, so zero stays zero. The `||` operator replaces every falsy value, so a stock of 0 turns into 10. For defaults on numbers, `??` is almost always what you mean.
 
 ## switch
 
-`switch` membandingkan satu nilai dengan beberapa kasus. Setiap kasus perlu `break`, kalau nggak, eksekusi jatuh ke kasus berikutnya.
+`switch` compares one value against several cases. Each case needs a `break`, or execution falls through to the next case.
 
 ```js
 function label(status) {
   switch (status) {
     case 'paid':
-      return 'Lunas';
+      return 'Paid';
     case 'pending':
-      return 'Menunggu';
+      return 'Pending';
     default:
-      return 'Tidak dikenal';
+      return 'Unknown';
   }
 }
 console.log(label('paid'), label('pending'), label('x'));
 ```
 
 ```text
-Lunas Menunggu Tidak dikenal
+Paid Pending Unknown
 ```
 
-Dengan `return` di tiap kasus, `break` nggak diperlukan. Cabang `default` menangkap nilai yang nggak terduga, dan jangan lewatkan.
+With a `return` in each case, `break` isn't needed. The `default` branch catches unexpected values, so don't leave it out.
 
-## Perulangan
+## Loops
 
-`for` cocok saat kamu tahu jumlah putarannya. `for...of` membaca tiap elemen array. `while` berjalan selama kondisinya benar. `break` keluar dari perulangan, dan `continue` melompat ke putaran berikutnya.
+`for` suits cases where you know the number of rounds. `for...of` reads each element of an array. `while` runs as long as its condition is true. `break` leaves the loop, and `continue` jumps to the next round.
 
 ```js
 const orders = [120, 0, 80, -5, 200];
@@ -105,15 +105,15 @@ total: 400
 n: 64
 ```
 
-Nilai nol dan negatif dilewati dengan `continue`, lalu sisanya dijumlahkan. Pada `while`, selalu pastikan ada sesuatu di dalam blok yang akhirnya membuat kondisi salah, kalau nggak, programnya berputar selamanya.
+Zero and negative values are skipped with `continue`, and the rest are added up. In a `while`, always make sure something inside the block eventually makes the condition false, or the program loops forever.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Cari tiga hal di kode buatan agent: `||` untuk nilai default pada angka atau string kosong (seharusnya `??`), `switch` tanpa `default`, dan `while` tanpa langkah yang jelas menuju kondisi berhenti.
+<Aside type="tip" title="If an AI agent does the work">
+Look for three things in agent-written code: `||` for defaults on numbers or empty strings (it should be `??`), a `switch` without `default`, and a `while` with no clear step toward its stopping condition.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Rantai `if` dicek dari atas dan berhenti di yang pertama cocok, jadi urutan penting.
-- Nilai falsy: `false`, `0`, `""`, `null`, `undefined`, `NaN`. Pakai `??` untuk default yang menjaga angka nol.
-- `switch` butuh `break` atau `return` di tiap kasus dan sebaiknya punya `default`.
-- `continue` melewati satu putaran, `break` keluar dari perulangan, dan `while` perlu jalan keluar yang jelas.
+- An `if` chain is checked from the top and stops at the first match, so order matters.
+- Falsy values: `false`, `0`, `""`, `null`, `undefined`, `NaN`. Use `??` for defaults that keep zero.
+- `switch` needs `break` or `return` in each case and should have a `default`.
+- `continue` skips one round, `break` leaves the loop, and `while` needs a clear way out.

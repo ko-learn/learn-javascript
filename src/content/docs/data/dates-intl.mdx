@@ -1,19 +1,19 @@
 ---
-title: Tanggal dan Format dengan Intl
-description: Bekerja dengan Date tanpa terjebak zona waktu, membandingkan dan menghitung selisih hari, serta memformat angka dan tanggal sesuai bahasa dengan Intl tanpa pustaka tambahan.
+title: "Dates and Formatting with Intl"
+description: "Work with Date without falling into time zone traps, compare dates and count days between them, and format numbers and dates by locale with Intl and no extra library."
 sidebar:
   order: 4
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Tanggal terlihat sederhana sampai kamu bertemu zona waktu dan bulan yang dihitung dari nol. Beberapa kebiasaan kecil menjauhkanmu dari bug yang paling sering muncul.
+Dates look simple until you meet time zones and months that count from zero. A few small habits keep you away from the bugs that show up most.
 
-![Ilustrasi untuk bab Tanggal dan Format dengan Intl](../../../assets/chapter-art/data-dates-intl.svg)
+![Illustration for the chapter Dates and Formatting with Intl](../../../assets/chapter-art/data-dates-intl.svg)
 
-## Date dan jebakan bulan
+## Date and the month trap
 
-Objek `Date` menyimpan satu titik waktu. Bulan dihitung mulai dari 0, jadi Januari ialah 0 dan Desember ialah 11. Itu sumber bug klasik.
+A `Date` object holds one point in time. Months count from 0, so January is 0 and December is 11. That is a classic source of bugs.
 
 ```js
 const d = new Date(Date.UTC(2026, 0, 15, 8, 30));
@@ -28,11 +28,11 @@ console.log(d.getUTCFullYear());
 2026
 ```
 
-Argumen bulan `0` berarti Januari, dan `getUTCMonth()` mengembalikan 0 lagi. Kita memakai `Date.UTC` dan metode UTC di sini supaya hasilnya sama di semua mesin, apa pun zona waktunya.
+The month argument `0` means January, and `getUTCMonth()` returns 0 again. We use `Date.UTC` and the UTC methods here so the result is the same on every machine, whatever its time zone.
 
-## Selisih hari
+## Days between two dates
 
-Mengurangi dua `Date` memberi selisih dalam milidetik. Bagi dengan jumlah milidetik per hari untuk mendapat selisih hari.
+Subtracting two `Date`s gives the difference in milliseconds. Divide by the number of milliseconds in a day to get the difference in days.
 
 ```js
 const start = new Date('2026-01-01T00:00:00Z');
@@ -45,15 +45,15 @@ console.log(days);
 59
 ```
 
-Antara 1 Januari dan 1 Maret 2026 ada 59 hari. Hindari menghitung manual dengan asumsi setiap bulan 30 hari, dan hati-hati dengan pergantian jam musim panas di zona yang memakainya, karena sehari bisa berisi 23 atau 25 jam.
+Between January 1 and March 1, 2026 there are 59 days. Avoid counting by hand while assuming every month has 30 days, and be careful with daylight saving changes in zones that use them, because a day can hold 23 or 25 hours.
 
-## Memformat dengan Intl
+## Formatting with Intl
 
-`Intl.DateTimeFormat` memformat tanggal sesuai bahasa dan zona waktu yang kamu pilih, tanpa pustaka. Tentukan `timeZone` secara eksplisit supaya hasilnya nggak bergantung pada mesin.
+`Intl.DateTimeFormat` formats dates according to the language and time zone you choose, with no library. Set `timeZone` explicitly so the result doesn't depend on the machine.
 
 ```js
 const date = new Date('2026-08-17T03:00:00Z');
-const format = new Intl.DateTimeFormat('id-ID', {
+const format = new Intl.DateTimeFormat('en-US', {
   dateStyle: 'full',
   timeZone: 'Asia/Jakarta',
 });
@@ -61,20 +61,20 @@ console.log(format.format(date));
 ```
 
 ```text
-Senin, 17 Agustus 2026
+Monday, August 17, 2026
 ```
 
-Hasilnya nama hari dan bulan dalam bahasa Indonesia. Nama zona waktu IANA seperti `Asia/Jakarta` lebih bisa diandalkan daripada selisih jam manual.
+The result is the day and month names in the chosen language. An IANA time zone name like `Asia/Jakarta` is more reliable than a manual hour offset.
 
-## Angka dan mata uang
+## Numbers and currency
 
-Pustaka yang sama memformat angka. Pemisah ribuan dan simbol mata uang mengikuti bahasa yang dipilih.
+The same API formats numbers. The thousands separator and the currency symbol follow the chosen locale.
 
 ```js
 const price = 1234567.5;
-console.log(new Intl.NumberFormat('id-ID').format(price));
+console.log(new Intl.NumberFormat('de-DE').format(price));
 console.log(
-  new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
+  new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
     .format(price)
     .replace(/\u00a0/g, ' '),
 );
@@ -82,22 +82,22 @@ console.log(
 
 ```text
 1.234.567,5
-Rp 1.234.568
+1.234.568 €
 ```
 
-Format Indonesia memakai titik sebagai pemisah ribuan dan koma untuk desimal, kebalikan dari format Inggris. Menyusun string sendiri dengan `toFixed` dan penggantian teks gampang salah, jadi serahkan ke `Intl`.
+The German format uses a dot as the thousands separator and a comma for decimals, the reverse of the English format. Building strings yourself with `toFixed` and text replacement is easy to get wrong, so leave it to `Intl`.
 
-## Aturan praktis
+## A practical rule
 
-Simpan dan kirim waktu dalam format ISO UTC, seperti `2026-01-15T08:30:00Z`. Ubah ke zona waktu pengguna hanya saat menampilkan. Satu aturan ini mencegah sebagian besar bug tanggal.
+Store and send time in ISO UTC format, like `2026-01-15T08:30:00Z`. Convert to the user's time zone only when displaying. That one rule prevents most date bugs.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Periksa kode tanggal buatan agent untuk bulan yang dihitung dari 1, `new Date(string)` tanpa zona waktu, dan penghitungan hari dengan asumsi 30 hari per bulan. Minta tes dengan tanggal di sekitar akhir bulan dan akhir tahun.
+<Aside type="tip" title="If an AI agent does the work">
+Check agent-made date code for months counted from 1, `new Date(string)` without a time zone, and day counts that assume 30 days per month. Ask for tests with dates around the end of a month and the end of a year.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Bulan di `Date` dihitung dari 0, dan metode UTC memberi hasil yang sama di semua mesin.
-- Selisih dua `Date` dalam milidetik, bagi dengan 86.400.000 untuk hari.
-- `Intl.DateTimeFormat` dan `Intl.NumberFormat` memformat sesuai bahasa dan zona waktu.
-- Simpan waktu sebagai ISO UTC dan konversi hanya saat menampilkan.
+- Months in `Date` count from 0, and UTC methods give the same result on every machine.
+- The difference between two `Date`s is in milliseconds, divide by 86,400,000 for days.
+- `Intl.DateTimeFormat` and `Intl.NumberFormat` format by language and time zone.
+- Store time as ISO UTC and convert only when displaying.

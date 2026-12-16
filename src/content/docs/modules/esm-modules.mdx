@@ -1,19 +1,19 @@
 ---
-title: Modul ESM
-description: Membagi kode ke beberapa file dengan import dan export, perbedaan export bernama dan default, ekstensi file di Node, serta error umum saat modul gagal dimuat.
+title: "ESM Modules"
+description: "Split code across several files with import and export, the difference between named and default exports, file extensions in Node, and common errors when a module fails to load."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Proyek nyata terdiri dari banyak file yang saling memakai. Sistem modul menentukan cara file berbagi fungsi dan data. JavaScript modern memakai ES Modules (ESM), dengan `import` dan `export`.
+Real projects are made of many files that use each other. The module system decides how files share functions and data. Modern JavaScript uses ES Modules (ESM), with `import` and `export`.
 
-![Ilustrasi untuk bab Modul ESM](../../../assets/chapter-art/modules-esm-modules.svg)
+![Illustration for the chapter ESM Modules](../../../assets/chapter-art/modules-esm-modules.svg)
 
-## Export dan import
+## Export and import
 
-Sebuah file mengekspor apa yang boleh dipakai file lain. Export bernama (`export const x`) diimpor dengan kurung kurawal dan nama yang sama. Export default (`export default`) hanya satu per file dan diimpor tanpa kurung kurawal dengan nama bebas. Pada Node, path relatif harus memakai ekstensi lengkap, seperti `./math.js`.
+A file exports what other files may use. A named export (`export const x`) is imported with curly braces and the same name. A default export (`export default`) is allowed only once per file and is imported without braces, under any name. In Node, relative paths must include the full extension, like `./math.js`.
 
 ```js title="math.js"
 export const PI = 3.14159;
@@ -44,11 +44,11 @@ node main.js
 radius 3 has area 28.27
 ```
 
-Berkas `package.json` dengan `"type": "module"` memberi tahu Node bahwa file `.js` di folder itu memakai ESM. Tanpanya, Node menganggap file sebagai CommonJS dan `import` melempar error sintaks. File berekstensi `.mjs` selalu dianggap ESM.
+A `package.json` with `"type": "module"` tells Node that `.js` files in that folder use ESM. Without it, Node treats the file as CommonJS and `import` throws a syntax error. Files with the `.mjs` extension are always treated as ESM.
 
-## Mengimpor modul bawaan dan paket
+## Importing built-in modules and packages
 
-Modul bawaan Node diimpor dengan awalan `node:`, misalnya `node:fs` atau `node:path`. Awalan itu menandakan jelas bahwa modul itu bagian dari Node, dan bukan paket dari npm. Nama paket dari npm diimpor tanpa path, misalnya `import express from 'express'`, setelah dipasang.
+Node's built-in modules are imported with the `node:` prefix, for example `node:fs` or `node:path`. The prefix makes it clear that the module is part of Node, and not a package from npm. Package names from npm are imported without a path, for example `import express from 'express'`, once they are installed.
 
 ```js
 import { join } from 'node:path/posix';
@@ -66,11 +66,11 @@ src/lib/math.js
 false
 ```
 
-Bentuk impor statis seperti ini harus berada di bagian atas file. Untuk memuat sesuatu secara kondisional, pakai `await import('./x.js')`, yang mengembalikan promise.
+A static import like this must sit at the top of the file. To load something conditionally, use `await import('./x.js')`, which returns a promise.
 
-## Error yang sering muncul
+## Errors you will often see
 
-Tiga pesan error paling sering saat modul gagal. `ERR_MODULE_NOT_FOUND` berarti path atau ekstensi salah, atau paket belum dipasang. `SyntaxError: Cannot use import statement outside a module` berarti Node menganggap file sebagai CommonJS. Dan `does not provide an export named 'x'` berarti kamu mengimpor nama yang nggak diekspor, atau memakai kurung kurawal untuk export default.
+Three error messages show up most often when modules fail. `ERR_MODULE_NOT_FOUND` means the path or extension is wrong, or the package isn't installed. `SyntaxError: Cannot use import statement outside a module` means Node is treating the file as CommonJS. And `does not provide an export named 'x'` means you imported a name that isn't exported, or used braces for a default export.
 
 ```js
 try {
@@ -84,15 +84,15 @@ try {
 ERR_MODULE_NOT_FOUND
 ```
 
-Membaca kode error langsung dari `error.code` lebih andal daripada mencocokkan teks pesan.
+Reading the error code straight from `error.code` is more reliable than matching the message text.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menulis `require(...)` di proyek ESM, atau `import` tanpa ekstensi `.js`, kode itu akan gagal di Node. Periksa `"type"` di `package.json`, dan jalankan `node file.js` sekali untuk memastikan semua impor terselesaikan sebelum menyatakan selesai.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent writes `require(...)` in an ESM project, or an `import` without the `.js` extension, the code will fail in Node. Check `"type"` in `package.json`, and run `node file.js` once to make sure every import resolves before calling it done.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- `export` membagikan nilai, dan `import` memakainya. Export bernama memakai `{ }`, export default nggak.
-- Di Node, path relatif butuh ekstensi lengkap, dan `"type": "module"` mengaktifkan ESM untuk file `.js`.
-- Modul bawaan diimpor dengan awalan `node:`.
-- `ERR_MODULE_NOT_FOUND` biasanya path atau ekstensi yang salah, atau paket yang belum dipasang.
+- `export` shares a value, and `import` uses it. Named exports use `{ }`, default exports don't.
+- In Node, relative paths need the full extension, and `"type": "module"` enables ESM for `.js` files.
+- Built-in modules are imported with the `node:` prefix.
+- `ERR_MODULE_NOT_FOUND` is usually a wrong path or extension, or a package that isn't installed.
