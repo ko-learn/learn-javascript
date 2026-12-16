@@ -1,0 +1,62 @@
+---
+title: npm dan package.json
+description: Membaca package.json, bedanya dependencies dan devDependencies, versi dengan caret, lockfile, scripts, dan kenapa memasang paket sembarang dari agent perlu diperiksa.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Hampir setiap proyek JavaScript punya file `package.json`. File itu menyimpan identitas proyek, daftar paket yang dipakai, dan perintah yang bisa dijalankan. Saat agent memasang paket atau mengubah file ini, kamu perlu paham apa yang berubah.
+
+## Isi package.json
+
+Kunci `name` dan `version` menamai proyek. `scripts` berisi perintah yang dijalankan dengan `npm run nama`, dan `test` serta `start` boleh dijalankan tanpa `run`. `dependencies` ialah paket yang dibutuhkan aplikasi saat berjalan, dan `devDependencies` hanya dibutuhkan saat pengembangan, seperti alat tes atau linter.
+
+Mari buat contoh kecil dan baca sebagian isinya dengan Node.
+
+```js
+import { writeFileSync, readFileSync } from 'node:fs';
+
+const pkg = {
+  name: 'toko-api',
+  version: '1.2.0',
+  type: 'module',
+  scripts: { start: 'node server.js', test: 'node --test' },
+  dependencies: { express: '^4.21.0' },
+  devDependencies: { eslint: '~9.10.0' },
+};
+writeFileSync('package.json', JSON.stringify(pkg, null, 2));
+
+const read = JSON.parse(readFileSync('package.json', 'utf8'));
+console.log(Object.keys(read.scripts));
+console.log(read.dependencies.express, read.devDependencies.eslint);
+```
+
+```text
+[ 'start', 'test' ]
+^4.21.0 ~9.10.0
+```
+
+Angka versi mengikuti pola mayor.minor.patch. Tanda caret pada `^4.21.0` mengizinkan pembaruan minor dan patch, tapi bukan mayor. Tanda tilde pada `~9.10.0` hanya mengizinkan patch. Tanpa tanda sama sekali, versinya dikunci tepat.
+
+## Lockfile
+
+Rentang versi berarti dua orang bisa mendapat versi berbeda saat memasang. File `package-lock.json` mencatat versi persis yang terpasang, termasuk dependensi dari dependensi. Commit file ini ke git. Perintah `npm ci` memasang tepat sesuai lockfile dan gagal bila nggak cocok dengan `package.json`, jadi cocok dipakai di CI dan Docker. Perintah `npm install` boleh memperbarui lockfile.
+
+Selalu periksa selisih `package-lock.json` saat meninjau perubahan. Selisih yang besar untuk satu paket baru bisa wajar, tapi paket yang berubah tanpa alasan layak ditanyakan.
+
+## Waspadai paket baru
+
+Setiap paket yang dipasang ialah kode orang lain yang berjalan dengan hakmu, termasuk skrip instalasi. Agent kadang memasang paket untuk hal yang sebenarnya cukup dengan beberapa baris kode, atau memilih nama paket yang mirip paket populer tapi palsu (typosquatting). Periksa nama persisnya, jumlah unduhan mingguan, pemelihara, dan tanggal rilis terakhir di halaman npm sebelum menyetujui.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Setelah agent memasang paket, jalankan `git diff package.json` dan `npm ls --depth=0`. Pastikan nama paketnya benar, ia ada di tempat yang tepat (`dependencies` atau `devDependencies`), dan jalankan `npm audit` untuk melihat kerentanan yang diketahui.
+</Aside>
+
+## Ringkasan
+
+- `package.json` memuat nama, `scripts`, `dependencies`, dan `devDependencies`.
+- Caret `^` mengizinkan pembaruan minor dan patch, tilde `~` hanya patch.
+- Commit `package-lock.json`, dan pakai `npm ci` untuk pemasangan yang persis sama.
+- Periksa nama, pemelihara, dan popularitas sebelum menyetujui paket baru dari agent.

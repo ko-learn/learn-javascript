@@ -1,0 +1,99 @@
+---
+title: Jebakan Umum JavaScript
+description: Kumpulan perilaku JavaScript yang sering menipu, seperti perbandingan floating point, this yang hilang, mutasi bersama, dan konversi angka, yang sering lolos di kode buatan AI.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Setiap bahasa punya sudut yang licin. JavaScript punya beberapa yang terkenal, dan agent pun jatuh ke sana, karena kodenya tampak benar dan lolos tes sederhana. Mengenalinya membuat kamu curiga di tempat yang tepat.
+
+## Angka desimal
+
+Angka JavaScript disimpan sebagai floating point biner, jadi banyak pecahan desimal nggak tepat. Hasilnya `0.1 + 0.2` bukan `0.3`. Untuk uang, hindari desimal: simpan dalam satuan terkecil (sen atau rupiah bulat) sebagai bilangan bulat, atau gunakan pustaka khusus.
+
+```js
+console.log(0.1 + 0.2);
+console.log(0.1 + 0.2 === 0.3);
+console.log(Math.abs(0.1 + 0.2 - 0.3) < Number.EPSILON);
+console.log((1.005).toFixed(2));
+console.log(12000 * 3 + 500);
+```
+
+```text
+0.30000000000000004
+false
+true
+1.00
+36500
+```
+
+Perbandingan selisih dengan `Number.EPSILON` ialah cara aman membandingkan desimal. Dan perhatikan baris keempat: harapanmu 1.01, tapi hasilnya 1.00. Menghitung dalam bilangan bulat, seperti pada baris terakhir, menghindari semua masalah itu.
+
+## this yang hilang
+
+Nilai `this` di fungsi biasa ditentukan oleh cara fungsi dipanggil, bukan tempat ia ditulis. Saat method dilepas dari objeknya, misalnya dioper sebagai callback, `this` hilang. Arrow function nggak punya `this` sendiri dan memakai milik lingkungan luarnya, jadi aman untuk callback.
+
+```js
+const counter = {
+  count: 0,
+  inc() {
+    this.count += 1;
+    return this.count;
+  },
+};
+
+console.log(counter.inc());
+const detached = counter.inc;
+try {
+  detached();
+} catch (error) {
+  console.log(error.name);
+}
+console.log([1, 2].map(() => counter.inc()));
+```
+
+```text
+1
+TypeError
+[ 2, 3 ]
+```
+
+Fungsi yang dilepas gagal karena `this` jadi `undefined` di modul ESM. Membungkusnya dalam arrow function, atau memakai `counter.inc.bind(counter)`, menjaga hubungannya.
+
+## Mutasi yang dibagi
+
+Objek dan array dioper sebagai rujukan, bukan salinan. Dua variabel yang menunjuk objek sama saling memengaruhi. Fungsi yang mengubah argumennya juga mengubah milik pemanggil. Gunakan salinan (`{ ...obj }`, `[...arr]`, atau `structuredClone` untuk salinan dalam) bila perubahan nggak boleh bocor.
+
+```js
+const original = { name: 'Sari', tags: ['a'] };
+const shallow = { ...original };
+const deep = structuredClone(original);
+
+shallow.tags.push('b');
+deep.tags.push('c');
+
+console.log(original.tags);
+console.log(shallow.tags === original.tags, deep.tags === original.tags);
+console.log(parseInt('42px'), Number('42px'), parseInt('08'), +'  7 ');
+```
+
+```text
+[ 'a', 'b' ]
+true false
+42 NaN 8 7
+```
+
+Salinan dangkal `shallow` masih berbagi array `tags` dengan aslinya, tapi `deep` terpisah sepenuhnya. Baris terakhir mengingatkan bahwa `parseInt` membaca angka di awal teks dan mengabaikan sisanya, sementara `Number` menolak seluruh teks yang bukan angka murni.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Untuk kode yang menghitung uang, minta tes dengan nilai seperti 0.1 + 0.2 dan pembulatan. Cari method yang dioper sebagai callback tanpa `bind`, dan fungsi yang mengubah argumennya (`push`, `sort`, `splice`, atau penugasan ke properti masuk) padahal pemanggil nggak mengira itu.
+</Aside>
+
+## Ringkasan
+
+- Desimal floating point nggak tepat, jadi hitung uang dalam bilangan bulat.
+- `this` ditentukan saat pemanggilan, dan arrow function mewarisinya dari luar.
+- Objek dan array dioper sebagai rujukan, dan spread hanya menyalin satu tingkat.
+- `structuredClone` membuat salinan dalam, dan `Number` lebih ketat daripada `parseInt`.

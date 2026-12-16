@@ -1,0 +1,72 @@
+---
+title: Membaca Kode Buatan AI
+description: Cara membaca kode JavaScript dari agent secara terstruktur, dari titik masuk dan alur data sampai pola yang mencurigakan, dengan pemindai sederhana untuk tanda bahaya umum.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Menulis kode makin murah, membacanya tetap mahal. Saat agent menyerahkan ratusan baris, kemampuan membaca dengan cepat dan terarah menentukan apakah kamu menangkap bug sebelum produksi. Bab ini memberi kerangka membaca, bukan daftar sintaks.
+
+## Baca dari luar ke dalam
+
+Jangan mulai dari baris pertama file. Mulai dari pertanyaan: apa titik masuknya, apa yang masuk, dan apa yang keluar? Untuk server, titik masuk ialah handler permintaan. Untuk skrip, fungsi yang dipanggil di akhir. Dari sana ikuti data: dari mana asalnya, diubah di mana, dan disimpan ke mana. Setelah alur utama jelas, baru turun ke fungsi pembantu.
+
+Selama membaca, tandai tempat yang menyentuh dunia luar: file, jaringan, database, proses lain. Di sanalah hal yang tak diinginkan terjadi, dan di sanalah validasi dan penanganan error paling penting.
+
+## Tanda yang layak dicurigai
+
+Beberapa pola hampir selalu pantas dilihat lebih dekat. Eksekusi dinamis seperti `eval`, `new Function`, dan `child_process` dengan teks yang disusun dari input. Akses file dengan path dari pengguna. Rahasia yang tertulis keras di kode. Catch kosong. Dan `await` yang hilang. Program kecil berikut memindai teks kode untuk beberapa tanda itu.
+
+```js
+const source = `
+import { exec } from 'node:child_process';
+const API_KEY = 'sk-live-1234567890';
+export async function run(userInput) {
+  exec('convert ' + userInput + ' out.png');
+  try { saveResult(userInput); } catch (e) {}
+  items.forEach(async (i) => { await save(i); });
+  return eval(userInput);
+}
+`;
+
+const checks = [
+  [/\beval\s*\(|new Function\s*\(/, 'dynamic code execution'],
+  [/\bexec(Sync)?\s*\([^)]*\+/, 'shell command built from strings'],
+  [/(api[_-]?key|secret|token|password)\s*=\s*['"][^'"]{8,}/i, 'hard-coded secret'],
+  [/catch\s*\(\w*\)\s*\{\s*\}/, 'empty catch'],
+  [/forEach\s*\(\s*async/, 'async callback in forEach'],
+];
+
+for (const [pattern, label] of checks) {
+  console.log(pattern.test(source) ? 'FOUND ' : 'clean ', label);
+}
+```
+
+```text
+FOUND  dynamic code execution
+FOUND  shell command built from strings
+FOUND  hard-coded secret
+FOUND  empty catch
+FOUND  async callback in forEach
+```
+
+Pemindai itu kasar dan bisa salah, tapi menunjukkan kebiasaan yang baik: ubah pengalaman membaca jadi daftar periksa yang tegas. Untuk proyek sungguhan, ESLint dengan aturan keamanan melakukan hal serupa dengan jauh lebih cermat.
+
+## Jalankan, jangan hanya baca
+
+Membaca nggak cukup untuk kode yang rumit. Jalankan dengan masukan kecil, ubah satu hal, dan lihat apa yang berubah. Tambahkan `console.log` sementara pada alur utama, atau jalankan di debugger Node dengan `node --inspect-brk`. Pertanyaan "kalau masukannya kosong atau sangat besar, apa yang terjadi?" paling cepat dijawab dengan mencobanya.
+
+Dan tanyakan agent langsung. Minta ia menjelaskan baris yang kamu nggak paham, menyebut asumsi yang dipakai, dan menunjukkan bagian yang paling nggak yakin ia tulis dengan benar. Jawabannya sering menunjuk persis ke tempat bug bersembunyi.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Urutan cepat untuk kode baru dari agent: baca titik masuk dan alur data, jalankan pemindaian pola berisiko dengan `grep -rnE "eval|exec\(|catch \(.*\) \{\}"`, jalankan tes, lalu coba satu masukan nakal sendiri. Kalau ada bagian yang nggak bisa kamu jelaskan, jangan setujui dulu.
+</Aside>
+
+## Ringkasan
+
+- Baca dari luar ke dalam: titik masuk, aliran data, lalu fungsi pembantu.
+- Tandai tempat yang menyentuh file, jaringan, database, dan proses lain.
+- Curigai `eval`, perintah shell dari string, rahasia tertulis keras, catch kosong, dan `await` hilang.
+- Jalankan kodenya dengan masukan nakal, dan minta agent menyebut asumsinya.

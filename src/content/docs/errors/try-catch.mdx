@@ -1,0 +1,105 @@
+---
+title: Error dan try/catch
+description: Cara JavaScript melaporkan kegagalan lewat Error, menangkapnya dengan try/catch/finally, melempar error yang bermakna, dan menangani error di kode async.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Kode yang hanya benar saat semua berjalan mulus belum selesai. Jaringan putus, input salah, file hilang. Cara sebuah program menangani kegagalan sering menentukan apakah ia bisa dipercaya, dan itu hal yang perlu kamu cek di kode buatan agent.
+
+## Melempar dan menangkap
+
+Perintah `throw` menghentikan eksekusi dan melempar error ke atas sampai ada `catch` yang menangkapnya. Selalu lempar objek `Error`, bukan teks biasa, karena objek Error membawa nama, pesan, dan stack trace. Blok `finally` selalu berjalan, apa pun yang terjadi, jadi cocok untuk membersihkan sumber daya.
+
+```js
+function parseAge(input) {
+  const age = Number(input);
+  if (Number.isNaN(age)) throw new Error(`not a number: ${input}`);
+  if (age < 0) throw new RangeError(`negative age: ${age}`);
+  return age;
+}
+
+for (const input of ['30', 'abc', '-5']) {
+  try {
+    console.log('ok', parseAge(input));
+  } catch (error) {
+    console.log(error.name + ':', error.message);
+  } finally {
+    console.log('checked', input);
+  }
+}
+```
+
+```text
+ok 30
+checked 30
+Error: not a number: abc
+checked abc
+RangeError: negative age: -5
+checked -5
+```
+
+Tiap iterasi mencetak `checked` walau terjadi error, karena `finally` selalu jalan. Subkelas seperti `RangeError` memudahkan penangkap membedakan jenis masalah dengan `instanceof`.
+
+## Error di kode async
+
+Di fungsi `async`, `await` pada promise yang gagal melempar error seperti biasa, jadi `try/catch` bekerja. Tapi promise yang nggak di-`await` dan gagal menjadi unhandled rejection, yang di Node modern menghentikan seluruh proses. Itu sebabnya lupa `await` bukan hanya soal urutan, tapi juga soal error yang hilang.
+
+```js
+const failing = () => new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 10));
+
+try {
+  await failing();
+} catch (error) {
+  console.log('caught:', error.message);
+}
+
+failing().catch((error) => console.log('caught via catch:', error.message));
+await new Promise((resolve) => setTimeout(resolve, 30));
+```
+
+```text
+caught: timeout
+caught via catch: timeout
+```
+
+Dua cara menangkapnya sama sahnya: `try/catch` dengan `await`, atau `.catch()` pada promise. Yang berbahaya ialah memanggil `failing()` tanpa keduanya.
+
+## Jangan menelan error
+
+Pola yang paling merusak ialah `catch` kosong, atau catch yang hanya mencetak lalu lanjut seakan nggak ada apa-apa. Program terus berjalan dengan data setengah jadi, dan bug muncul jauh dari penyebabnya. Tangkap error hanya bila kamu bisa melakukan sesuatu yang berguna: mencoba ulang, memberi nilai pengganti yang masuk akal, atau menambahkan konteks lalu melempar ulang.
+
+```js
+async function loadConfig(read) {
+  try {
+    return JSON.parse(await read());
+  } catch (error) {
+    throw new Error('cannot load config', { cause: error });
+  }
+}
+
+try {
+  await loadConfig(async () => '{ broken json');
+} catch (error) {
+  console.log(error.message, '<-', error.cause.name);
+}
+```
+
+```text
+cannot load config <- SyntaxError
+```
+
+Opsi `cause` menyimpan error asli, jadi konteks baru dan penyebab aslinya sama-sama terlihat.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cari `catch (e) {}` kosong, `catch` yang hanya `console.log`, dan `.catch(() => {})`. Tanyakan apa yang terjadi pada pemanggil saat gagal. Tes yang baik memaksa kegagalan, misalnya JSON rusak atau jaringan putus, dan memeriksa perilakunya.
+</Aside>
+
+## Ringkasan
+
+- `throw new Error(...)` melempar, `try/catch` menangkap, dan `finally` selalu berjalan.
+- Di fungsi async, `await` yang gagal bisa ditangkap `try/catch`, dan promise tanpa penangan menjadi unhandled rejection.
+- Jangan menelan error: tangkap hanya bila bisa berbuat sesuatu yang berguna.
+- Gunakan `cause` untuk membungkus error dengan konteks tanpa kehilangan aslinya.

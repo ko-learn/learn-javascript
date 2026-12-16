@@ -1,0 +1,90 @@
+---
+title: Nilai dan Tipe
+description: Tipe data dasar JavaScript, perbedaan const dan let, perbandingan === dengan ==, dan nilai falsy yang sering menipu saat membaca kode buatan AI.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Agent paling sering menulis JavaScript, jadi bahasa ini layak kamu kuasai cukup dalam untuk membacanya tanpa ragu. Mulai dari fondasinya: nilai, tipe, dan cara membandingkannya.
+
+## Tipe dasar dan deklarasi
+
+JavaScript punya tipe primitif: `number`, `string`, `boolean`, `undefined`, `null`, dan `bigint`, ditambah objek untuk semua yang lain. Operator `typeof` menunjukkan tipenya. Variabel dideklarasikan dengan `const` untuk nilai yang nggak diganti, dan `let` untuk yang berubah. Hindari `var`, yang punya aturan cakupan yang membingungkan.
+
+```js
+const name = 'Sari';
+let count = 3;
+count += 1;
+console.log(typeof name, typeof count, typeof true);
+console.log(typeof undefined, typeof null, typeof [], typeof {});
+console.log(Array.isArray([]));
+```
+
+```text
+string number boolean
+undefined object object object
+true
+```
+
+Dua hasil layak diperhatikan. `typeof null` ialah `'object'`, bug lama yang nggak pernah diperbaiki demi kompatibilitas. Dan array pun bertipe `'object'`, jadi gunakan `Array.isArray` untuk mengenalinya.
+
+Perlu diingat bahwa `const` hanya mengunci penugasan ulang, bukan isinya. Array atau objek yang dideklarasikan dengan `const` tetap bisa diubah isinya.
+
+## Sama dengan: === versus ==
+
+Operator `==` mencoba mengubah tipe sebelum membandingkan, dan hasilnya sering mengejutkan. Operator `===` membandingkan tanpa mengubah tipe. Pakai `===` secara bawaan, dan anggap `==` sebagai tanda bahaya saat mereview kode.
+
+```js
+console.log(1 == '1', 1 === '1');
+console.log(0 == false, 0 === false);
+console.log(null == undefined, null === undefined);
+console.log([] == false, '' == 0);
+```
+
+```text
+true false
+true false
+true false
+true true
+```
+
+Baris terakhir menunjukkan kenapa `==` dihindari: array kosong dianggap sama dengan `false`, dan string kosong sama dengan nol. Aturan konversi itu terlalu banyak untuk diingat, jadi jangan mengandalkannya.
+
+## Nilai falsy
+
+Dalam kondisi `if`, beberapa nilai dianggap salah (falsy): `false`, `0`, `''`, `null`, `undefined`, dan `NaN`. Semua lainnya dianggap benar, termasuk array kosong `[]` dan objek kosong `{}`. Itu sumber bug klasik: `if (items)` selalu benar untuk array, bahkan yang kosong.
+
+```js
+import { inspect } from 'node:util';
+const values = [false, 0, '', null, undefined, NaN, [], {}, '0'];
+for (const v of values) {
+  console.log(inspect(v), v ? 'truthy' : 'falsy');
+}
+```
+
+```text
+false falsy
+0 falsy
+'' falsy
+null falsy
+undefined falsy
+NaN falsy
+[] truthy
+{} truthy
+'0' truthy
+```
+
+Perhatikan juga `0` dalam kondisi: `if (count)` salah saat `count` ialah 0, padahal 0 mungkin nilai sah. Gunakan pembanding eksplisit seperti `count !== undefined` atau `items.length > 0`.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cari `==` (bukan `===`) dan `if (nilai)` pada angka atau array di kode buatan agent. Jalankan `node --check file.js` untuk sintaks, lalu uji dengan nilai batas: 0, string kosong, array kosong, dan `null`.
+</Aside>
+
+## Ringkasan
+
+- Tipe primitif: number, string, boolean, undefined, null, bigint. `typeof null` ialah `'object'`.
+- Pakai `const` secara bawaan dan `let` bila nilainya berubah, hindari `var`.
+- Gunakan `===`, bukan `==` yang mengonversi tipe secara diam-diam.
+- Nilai falsy: false, 0, `''`, null, undefined, NaN. Array dan objek kosong tetap truthy.

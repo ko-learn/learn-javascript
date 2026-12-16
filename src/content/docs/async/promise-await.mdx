@@ -1,0 +1,95 @@
+---
+title: Promise dan async/await
+description: Memahami promise sebagai nilai yang datang nanti, menulis async/await, menjalankan pekerjaan paralel dengan Promise.all, dan bug await yang terlupa.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Hampir semua pekerjaan nyata menunggu sesuatu: respons API, pembacaan file, balasan model AI. JavaScript menangani penantian itu dengan promise, dan kode agent dipenuhi `async` dan `await`. Salah paham di sini menghasilkan bug yang diam-diam.
+
+## Promise dan await
+
+Promise ialah objek yang mewakili hasil yang belum tersedia. Ia bisa berhasil (resolved) atau gagal (rejected). Fungsi `async` selalu mengembalikan promise, dan `await` menunggu promise selesai lalu memberikan nilainya, tanpa memblokir program lain. Contoh berikut memakai penundaan buatan supaya hasilnya bisa diuji tanpa jaringan.
+
+```js
+const sleep = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
+
+async function getUser(id) {
+  await sleep(20);
+  return { id, name: 'Sari' };
+}
+
+const user = await getUser(7);
+console.log(user);
+console.log(getUser(7) instanceof Promise);
+```
+
+```text
+{ id: 7, name: 'Sari' }
+true
+```
+
+Tanpa `await`, `getUser(7)` mengembalikan promise, bukan objek. Itu bug yang paling sering: lupa `await` membuat kode menerima promise sebagai data, dan hasilnya berupa `Promise { <pending> }` atau properti yang `undefined`.
+
+## Berurutan atau paralel
+
+Dua `await` berturutan berjalan satu per satu, jadi waktunya dijumlahkan. Kalau pekerjaan itu nggak saling bergantung, mulai semuanya sekaligus lalu tunggu bersama dengan `Promise.all`. Waktunya jadi sebesar yang paling lama saja.
+
+```js
+const sleep = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
+
+let start = Date.now();
+await sleep(100, 'a');
+await sleep(100, 'b');
+console.log('sequential >= 200ms:', Date.now() - start >= 200);
+
+start = Date.now();
+const results = await Promise.all([sleep(100, 'a'), sleep(100, 'b')]);
+const elapsed = Date.now() - start;
+console.log('parallel < 190ms:', elapsed < 190, results);
+```
+
+```text
+sequential >= 200ms: true
+parallel < 190ms: true [ 'a', 'b' ]
+```
+
+Perhatikan bahwa `Promise.all` gagal begitu satu promise gagal. Untuk mengumpulkan semua hasil walau sebagian gagal, pakai `Promise.allSettled`, yang melaporkan status tiap promise.
+
+## await di dalam loop dan forEach
+
+Dua pola menipu perlu kamu kenali. Pertama, `await` di dalam `for...of` berjalan berurutan, yang benar bila urutan penting dan boros bila nggak. Kedua, `forEach` nggak menunggu fungsi async di dalamnya: loop selesai seketika, dan pekerjaannya masih berjalan di belakang.
+
+```js
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const done = [];
+
+[1, 2, 3].forEach(async (n) => {
+  await sleep(10);
+  done.push(n);
+});
+console.log('after forEach:', done);
+
+await sleep(50);
+console.log('later:', done);
+```
+
+```text
+after forEach: []
+later: [ 1, 2, 3 ]
+```
+
+Setelah `forEach`, array `done` masih kosong. Kode sesudahnya yang mengira semua sudah selesai akan salah. Gunakan `for...of` dengan `await`, atau `await Promise.all(items.map(async ...))`.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Cari `forEach(async`, pemanggilan fungsi async tanpa `await`, dan `await` berturutan yang sebenarnya bebas. Aktifkan aturan ESLint `no-floating-promises`, atau minta agent menjalankan tes dengan data yang membutuhkan waktu supaya bug urutan terlihat.
+</Aside>
+
+## Ringkasan
+
+- Fungsi `async` mengembalikan promise, dan `await` mengambil nilainya saat sudah siap.
+- Lupa `await` membuat kode menerima promise sebagai data.
+- `Promise.all` menjalankan pekerjaan independen secara paralel, dan `allSettled` mengumpulkan semua hasil.
+- `forEach(async ...)` nggak ditunggu, jadi gunakan `for...of` atau `Promise.all` dengan `map`.

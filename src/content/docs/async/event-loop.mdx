@@ -1,0 +1,96 @@
+---
+title: Event Loop
+description: Cara JavaScript menjalankan satu hal pada satu waktu, urutan eksekusi kode sinkron, microtask promise, dan setTimeout, serta kenapa loop berat membekukan program.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+JavaScript hanya mengerjakan satu hal pada satu waktu, tapi bisa menangani banyak permintaan sekaligus. Rahasianya ialah event loop. Memahaminya menjelaskan urutan keluaran yang aneh, dan kenapa server yang tampak sehat bisa tiba-tiba membeku.
+
+## Urutan eksekusi
+
+Kode sinkron selalu berjalan lebih dulu sampai habis. Setelah itu event loop mengambil pekerjaan yang menunggu, dengan dua antrean berbeda prioritas. Antrean microtask, tempat callback promise, dikosongkan dulu seluruhnya. Baru kemudian antrean tugas biasa, tempat callback `setTimeout`, diproses satu per satu.
+
+```js
+console.log('1 sync start');
+
+setTimeout(() => console.log('4 timeout 0'), 0);
+
+Promise.resolve().then(() => console.log('3 promise'));
+
+queueMicrotask(() => console.log('3b microtask'));
+
+console.log('2 sync end');
+```
+
+```text
+1 sync start
+2 sync end
+3 promise
+3b microtask
+4 timeout 0
+```
+
+Walau `setTimeout` dengan 0 milidetik dituliskan lebih dulu, ia berjalan paling akhir. Promise dan microtask menyalip karena antreannya didahulukan. Ingat urutannya: sinkron, lalu microtask, lalu timer.
+
+## await memotong fungsi jadi dua
+
+Saat sebuah fungsi `async` mencapai `await`, ia berhenti, dan kode sesudahnya baru berjalan sebagai microtask setelah promise selesai. Sisa program terus berjalan di antaranya. Akibatnya urutan pencetakan sering berbeda dari urutan penulisan.
+
+```js
+async function load() {
+  console.log('load: before await');
+  await null;
+  console.log('load: after await');
+}
+
+console.log('main: start');
+load();
+console.log('main: end');
+```
+
+```text
+main: start
+load: before await
+main: end
+load: after await
+```
+
+Pesan `after await` muncul setelah `main: end`, karena bagian kedua fungsi ditunda. Kalau kode sesudah pemanggilan bergantung pada hasil fungsi, kamu wajib `await` pemanggilannya.
+
+## Loop berat memblokir segalanya
+
+Karena hanya ada satu jalur, pekerjaan sinkron yang lama menahan semua yang lain: timer, permintaan masuk, bahkan promise yang sudah siap. Perulangan besar atau `JSON.parse` pada data raksasa bisa membuat server nggak merespons sama sekali selama durasinya.
+
+```js
+let ticks = 0;
+const timer = setInterval(() => ticks++, 10);
+
+const end = Date.now() + 120;
+while (Date.now() < end) {} // busy loop for 120 ms
+
+console.log('ticks during the busy loop:', ticks);
+await new Promise((resolve) => setTimeout(resolve, 60));
+console.log('ticks afterwards > 0:', ticks > 0);
+clearInterval(timer);
+```
+
+```text
+ticks during the busy loop: 0
+ticks afterwards > 0: true
+```
+
+Selama loop sibuk 120 milidetik, timer yang seharusnya berdetak sekitar dua belas kali nggak sempat jalan sama sekali. Setelah loop selesai, barulah ia mulai berdetak lagi. Pekerjaan berat sebaiknya dipecah, dipindah ke worker, atau dikerjakan proses lain.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent menulis fungsi yang memproses data besar secara sinkron di dalam server, tanyakan apa yang terjadi pada permintaan lain selama itu. Cari `while` atau `for` besar, `readFileSync` di jalur permintaan, dan `JSON.parse` pada input tak terbatas.
+</Aside>
+
+## Ringkasan
+
+- Kode sinkron berjalan lebih dulu, lalu microtask (promise), lalu timer.
+- `await` menunda sisa fungsi sebagai microtask, jadi urutan cetak bisa berbeda dari urutan tulis.
+- Pekerjaan sinkron yang lama memblokir timer, promise, dan semua permintaan lain.
+- Pecah atau pindahkan pekerjaan berat dari jalur utama.

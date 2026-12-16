@@ -1,0 +1,97 @@
+---
+title: Fungsi dan Scope
+description: Cara menulis fungsi biasa dan arrow function, parameter bawaan, closure yang mengingat variabelnya, dan scope yang menentukan di mana sebuah variabel terlihat.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Hampir semua kode JavaScript tersusun dari fungsi kecil yang dipanggil satu sama lain. Memahami cara fungsi bekerja, terutama scope dan closure, membuatmu bisa membaca kode yang lebih rumit tanpa tersesat.
+
+## Dua bentuk fungsi
+
+Fungsi bisa ditulis dengan kata kunci `function`, atau sebagai arrow function yang lebih ringkas. Arrow function dengan satu ekspresi mengembalikan nilainya tanpa kata `return`. Parameter boleh punya nilai bawaan, yang dipakai saat argumen nggak diberikan.
+
+```js
+function add(a, b) {
+  return a + b;
+}
+const double = (n) => n * 2;
+const greet = (name, greeting = 'Halo') => `${greeting}, ${name}!`;
+
+console.log(add(2, 3));
+console.log(double(21));
+console.log(greet('Sari'));
+console.log(greet('Budi', 'Selamat pagi'));
+```
+
+```text
+5
+42
+Halo, Sari!
+Selamat pagi, Budi!
+```
+
+Template literal dengan tanda kutip terbalik memungkinkan kamu menyisipkan nilai lewat `${...}`. Fungsi yang nggak memakai `return` mengembalikan `undefined`, dan itu sumber bug umum saat lupa menulis `return` di fungsi panjang.
+
+## Scope: di mana variabel terlihat
+
+Variabel yang dideklarasikan dengan `let` atau `const` hanya terlihat di dalam blok `{ }` tempat ia dibuat. Fungsi bisa membaca variabel di luar dirinya, tapi nggak sebaliknya: dunia luar nggak bisa membaca variabel di dalam fungsi. Aturan ini menjaga variabel agar nggak saling menimpa.
+
+```js
+const rate = 0.1;
+function tax(price) {
+  const result = price * rate;
+  return result;
+}
+console.log(tax(1000));
+try {
+  console.log(result);
+} catch (error) {
+  console.log(error.name + ': ' + error.message);
+}
+```
+
+```text
+100
+ReferenceError: result is not defined
+```
+
+Fungsi `tax` membaca `rate` dari luar tanpa masalah. Tapi `result` hanya hidup di dalam `tax`, jadi mengaksesnya dari luar menghasilkan `ReferenceError`.
+
+## Closure
+
+Closure terjadi ketika fungsi mengingat variabel dari tempat ia dibuat, walau tempat itu sudah selesai dijalankan. Ini dasar dari banyak pola, termasuk penghitung, fungsi pabrik, dan callback yang kamu temui di kode asinkron.
+
+```js
+function makeCounter() {
+  let count = 0;
+  return () => {
+    count += 1;
+    return count;
+  };
+}
+const a = makeCounter();
+const b = makeCounter();
+console.log(a(), a(), a());
+console.log(b());
+```
+
+```text
+1 2 3
+1
+```
+
+Setiap panggilan `makeCounter` membuat variabel `count` sendiri. Counter `a` dan `b` nggak saling mengganggu, karena masing-masing menyimpan `count`-nya. Pola ini juga cara menyembunyikan data: nggak ada yang bisa mengubah `count` selain lewat fungsi yang dikembalikan.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat meninjau fungsi dari agent, cek tiga hal: apakah setiap cabang punya `return`, apakah ada variabel global yang diubah diam-diam di dalam fungsi, dan apakah nilai bawaan parameter menutupi bug (misalnya `= []` yang dibagi antar panggilan di bahasa lain). Uji dengan argumen yang hilang.
+</Aside>
+
+## Ringkasan
+
+- Fungsi ditulis dengan `function` atau arrow function, dan parameter boleh punya nilai bawaan.
+- Fungsi tanpa `return` mengembalikan `undefined`.
+- Variabel `let` dan `const` hanya terlihat di blok tempat ia dibuat, dan fungsi bisa membaca variabel di luarnya.
+- Closure membuat fungsi mengingat variabel dari tempat ia dibuat.

@@ -1,0 +1,69 @@
+---
+title: Meninjau Diff dari Agent
+description: Cara meninjau perubahan kode dengan git diff, menilai ukuran dan cakupan perubahan, memeriksa tes yang ikut berubah, dan menentukan kapan perubahan perlu ditolak.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Setelah agent selesai, hasil kerjanya berupa diff: daftar baris yang ditambah dan dihapus. Meninjau diff dengan baik ialah keterampilan paling berguna di era agent, karena di situlah kamu memutuskan apa yang masuk ke proyekmu.
+
+## Mulai dari gambaran besar
+
+Sebelum membaca baris demi baris, lihat ukurannya. `git diff --stat` menampilkan file apa saja yang berubah dan seberapa banyak. Dari situ kamu bisa menilai: apakah file yang berubah masuk akal untuk tugasnya? Tugas "perbaiki bug tombol" yang menyentuh dua puluh file, konfigurasi build, dan lockfile layak dicurigai.
+
+```bash
+git init -q -b main
+git config user.email "kamu@example.com"
+git config user.name "Kamu"
+mkdir -p src
+printf 'export const total = (items) => items.reduce((s, i) => s + i.price, 0);\n' > src/cart.js
+printf 'import { total } from "./cart.js";\nconsole.log(total([{ price: 5 }, { price: 7 }]));\n' > src/test.js
+git add . && git commit -q -m "initial"
+printf 'export const total = (items) => items.reduce((s, i) => s + i.price * (i.qty ?? 1), 0);\n' > src/cart.js
+printf 'import { total } from "./cart.js";\nconsole.log(total([{ price: 5, qty: 2 }, { price: 7 }]));\n' > src/test.js
+git diff --stat
+```
+
+```text
+ src/cart.js | 2 +-
+ src/test.js | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+```
+
+Dua file berubah, dan keduanya masuk akal: logika dan tes. Perhatikan bahwa tes ikut diubah. Itu wajar bila fungsinya menambah fitur, tapi perlu dicek apakah tesnya diperkuat atau malah dilonggarkan.
+
+## Baca perubahannya
+
+Lalu baca `git diff` itu sendiri. Untuk setiap perubahan, tanyakan tiga hal: apakah ini perlu untuk tugasnya, apakah ia benar, dan apa yang mungkin rusak di tempat lain. Perhatikan baris yang dihapus sama seriusnya dengan yang ditambah: penghapusan tes, penghapusan validasi, dan penghapusan penanganan error ialah tanda bahaya.
+
+```bash
+git diff -U0 | grep -E '^[+-][^+-]'
+```
+
+```text
+-export const total = (items) => items.reduce((s, i) => s + i.price, 0);
++export const total = (items) => items.reduce((s, i) => s + i.price * (i.qty ?? 1), 0);
+-console.log(total([{ price: 5 }, { price: 7 }]));
++console.log(total([{ price: 5, qty: 2 }, { price: 7 }]));
+```
+
+Opsi `-U0` menghilangkan baris konteks, dan `grep` menyisakan hanya baris tambah dan hapus. Pada diff sungguhan, pola yang sama membantu memindai cepat: lihat apa yang dihapus, lalu apa penggantinya.
+
+## Kapan menolak
+
+Tolak atau minta perbaikan bila perubahan jauh melampaui tugas, ada tes yang dihapus atau dilonggarkan tanpa alasan, ada rahasia atau path pribadi yang masuk, perubahan pada konfigurasi CI atau izin yang nggak diminta, atau kamu nggak bisa menjelaskan apa yang dilakukan suatu bagian. Perubahan kecil yang fokus lebih mudah ditinjau dan lebih aman, jadi dorong agent mengerjakan satu hal per perubahan.
+
+Kamu juga boleh meminta pemecahan: "pisahkan perbaikan bug dari refactor." Dua perubahan kecil yang jelas lebih berharga daripada satu perubahan besar yang nggak bisa kamu pegang.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Rutinitas tinjauan: `git status` (ada file tak dikenal?), `git diff --stat` (ukuran masuk akal?), `git diff` pada file tes (ada yang dilonggarkan?), lalu jalankan tes sendiri. Cari `.only`, `.skip`, `TODO`, dan `console.log` yang tertinggal sebelum menyetujui commit.
+</Aside>
+
+## Ringkasan
+
+- Mulai dari `git diff --stat` untuk menilai ukuran dan cakupan perubahan.
+- Baca baris yang dihapus sama seriusnya dengan yang ditambah, terutama tes dan validasi.
+- Tolak perubahan yang melampaui tugas, melonggarkan tes, atau nggak bisa kamu jelaskan.
+- Minta agent memecah perubahan besar jadi beberapa perubahan kecil yang fokus.
