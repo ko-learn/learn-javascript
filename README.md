@@ -1,6 +1,6 @@
 # Learn JavaScript
 
-An English-language website: Membaca kode JavaScript. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
+An English-language website: Reading JavaScript code. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The site is published at https://ko-learn.github.io/learn-javascript/.
 

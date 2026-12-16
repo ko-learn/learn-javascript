@@ -13,7 +13,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Learn JavaScript',
-			description: "Learn JavaScript and Node.js in English with a focus on reading and reviewing code: data types, functions, arrays, async, modules, errors, and the common traps in AI-written code.",
+			description: "Learn JavaScript and Node.js with a focus on reading and reviewing code: data types, functions, arrays, async, modules, errors, and the common traps in AI-written code.",
 			defaultLocale: 'root',
 			locales: { root: { label: 'English', lang: 'en' } },
 			lastUpdated: false,
