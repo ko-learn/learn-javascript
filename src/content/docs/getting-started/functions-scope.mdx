@@ -7,7 +7,7 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A function is like a small machine in a workshop: you put something in, and something comes out. What happens inside stays inside. Almost all JavaScript code is built from small functions that call each other. Once you know how functions work, especially scope and closures, you can read more complicated code without getting lost.
+A function is a small machine in a workshop: you put something in, and something comes out. What happens inside stays inside. Almost all JavaScript code is built from small functions that call each other. Once you know how functions work, especially scope and closures, you can read more complicated code without getting lost.
 
 ![Illustration for the chapter Functions and Scope](../../../assets/chapter-art/getting-started-functions-scope.svg)
 
@@ -64,7 +64,7 @@ The `tax` function reads `rate` from outside without trouble. But `result` lives
 
 ## Closures
 
-A closure is a function with a backpack. It carries the variables from the place where you created it, even after that place has finished running. Many patterns are built on this, including counters, factory functions, and the callbacks that you meet in async code.
+A closure is a function that brings its own toolbox. It carries the variables from the place where you created it, even after that place has finished running. Many patterns are built on this, including counters, factory functions, and the callbacks that you meet in async code.
 
 ```js
 function makeCounter() {
