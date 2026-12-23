@@ -7,19 +7,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Writing code is getting cheaper, but reading it is still expensive. When an agent hands you hundreds of lines, being able to read quickly and with direction decides whether you catch a bug before production. This chapter gives a way of reading, not a list of syntax.
+When you visit a new city, you look at the map first. You don't walk down every street. Read code the same way. It gets cheaper and cheaper to write code, but reading it is still expensive. When an agent hands you hundreds of lines, you need to read fast and know where to look. That decides whether you catch a bug before production. This chapter shows you a way to read, not a list of syntax.
 
 ![Illustration for the chapter Reading AI-Written Code](../../../assets/chapter-art/reading-reading-ai-code.svg)
 
 ## Read from the outside in
 
-Don't start at the first line of the file. Start with questions: what is the entry point, what comes in, and what goes out? For a server, the entry point is the request handler. For a script, the function called at the end. From there follow the data: where it comes from, where it is changed, and where it is stored. Once the main flow is clear, go down into the helper functions.
+Don't start at the first line of the file. Start with questions. Where does the program begin, what comes in, and what goes out? For a server, it begins at the request handler. For a script, look for the function that gets called at the end. From there, follow the data: where it comes from, where it changes, and where it's stored. Once you see the main path, go down into the helper functions.
 
-While reading, mark the places that touch the outside world: files, network, databases, other processes. That is where unwanted things happen, and where validation and error handling matter most.
+While you read, mark the places that touch the outside world: files, network, databases, other processes. That's where bad things happen, and where validation and error handling matter most.
 
 ## Signs worth suspecting
 
-Some patterns almost always deserve a closer look. Dynamic execution like `eval`, `new Function`, and `child_process` with text built from input. File access with a path from the user. Secrets written directly in the code. An empty catch. And a missing `await`. The small program below scans code text for some of those signs.
+Some patterns almost always deserve a closer look. One is code that runs other code, like `eval`, `new Function`, and `child_process` with text built from input. Another is file access with a path that comes from the user. Also watch for secrets written directly in the code, an empty catch, and a missing `await`. The small program below looks for some of those signs in the text of the code.
 
 ```js
 const source = `
@@ -54,21 +54,20 @@ FOUND  empty catch
 FOUND  async callback in forEach
 ```
 
-The scanner is crude and can be wrong, but it shows a good habit: turn the experience of reading into a firm checklist. For real projects, ESLint with security rules does something similar far more carefully.
+The scanner is crude, and it can be wrong. But it shows a good habit: turn what you learn from reading into a checklist. For real projects, ESLint with security rules does something similar, and far more carefully.
 
 ## Run it, don't only read it
 
-Reading isn't enough for complicated code. Run it with small input, change one thing, and see what changes. Add a temporary `console.log` on the main flow, or run it in the Node debugger with `node --inspect-brk`. The question "what happens if the input is empty or huge?" is answered fastest by trying it.
+For complicated code, reading isn't enough. Run it with small input, change one thing, and see what changes. Add a temporary `console.log` along the main path, or run it in the Node debugger with `node --inspect-brk`. "What happens if the input is empty or huge?" Just try it. That's the fastest way to find out.
 
-And ask the agent directly. Ask it to explain lines you don't understand, name the assumptions it used, and point out the part it is least sure it wrote correctly. The answer often points exactly at the place where a bug is hiding.
+And ask the agent directly. Ask it to explain lines that you don't understand, to name the assumptions it made, and to point out the part it's least sure about. The answer often points exactly at the place where a bug is hiding.
 
 <Aside type="tip" title="If an AI agent does the work">
-A quick order for new code from an agent: read the entry point and data flow, scan for risky patterns with `grep -rnE "eval|exec\(|catch \(.*\) \{\}"`, run the tests, then try one nasty input yourself. If there is a part you can't explain, don't approve it yet.
+Here's a quick order for new code from an agent. Read where it starts and how the data moves. Look for risky patterns with `grep -rnE "eval|exec\(|catch \(.*\) \{\}"`. Run the tests, then try one nasty input yourself. If there's a part you can't explain, don't approve it yet.
 </Aside>
 
 ## Summary
 
-- Read from the outside in: entry point, data flow, then helper functions.
-- Mark the places that touch files, network, databases, and other processes.
-- Be suspicious of `eval`, shell commands built from strings, hardcoded secrets, empty catches, and missing `await`.
-- Run the code with nasty input, and ask the agent to name its assumptions.
+Read from the outside in: where the program starts, how the data moves, then the helper functions. Mark the places that touch files, network, databases, and other processes. Be suspicious of `eval`, shell commands built from strings, hardcoded secrets, empty catches, and a missing `await`.
+
+Run the code with nasty input, and ask the agent to name its assumptions.

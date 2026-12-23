@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Code that is only correct when everything goes smoothly isn't finished. The network drops, input is wrong, files go missing. How a program handles failure often decides whether it can be trusted, and that is something you need to check in agent-written code.
+A circus artist works with a net. The plan is not to fall, but the net is there anyway. Code that only works when everything goes well isn't finished. The network drops, input is wrong, files go missing. How a program handles failure often decides whether you can trust it, and you need to check that in code from an agent.
 
 ![Illustration for the chapter Errors and try/catch](../../../assets/chapter-art/errors-try-catch.svg)
 
 ## Throwing and catching
 
-The `throw` statement stops execution and throws an error upward until a `catch` catches it. Always throw an `Error` object, not plain text, because an Error object carries a name, a message, and a stack trace. The `finally` block always runs, whatever happens, so it suits cleaning up resources.
+The `throw` statement stops the code and throws an error upward until a `catch` catches it. Always throw an `Error` object, not plain text, because an Error object carries a name, a message, and a stack trace. The `finally` block always runs, whatever happens, so it's a good place to clean up.
 
 ```js
 function parseAge(input) {
@@ -43,11 +43,11 @@ RangeError: negative age: -5
 checked -5
 ```
 
-Each iteration prints `checked` even when an error happens, because `finally` always runs. Subclasses like `RangeError` make it easy for the catcher to tell kinds of problems apart with `instanceof`.
+Each round prints `checked`, even when there's an error, because `finally` always runs. With subclasses like `RangeError`, the code that catches the error can tell different problems apart with `instanceof`.
 
 ## Errors in async code
 
-In an `async` function, `await` on a failed promise throws an error as usual, so `try/catch` works. But a promise that isn't awaited and fails becomes an unhandled rejection, which in modern Node stops the whole process. That is why a forgotten `await` isn't only about order, but also about lost errors.
+In an `async` function, `await` on a failed promise throws an error as usual, so `try/catch` works. But if a promise fails and nobody waits for it, you get an unhandled rejection, and in modern Node that stops the whole process. So a forgotten `await` can do more than mix up the order. It can also lose errors.
 
 ```js
 const failing = () => new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 10));
@@ -67,11 +67,11 @@ caught: timeout
 caught via catch: timeout
 ```
 
-The two ways of catching are equally valid: `try/catch` with `await`, or `.catch()` on the promise. What is dangerous is calling `failing()` with neither.
+Both ways of catching are fine: `try/catch` with `await`, or `.catch()` on the promise. It's only dangerous to call `failing()` with neither of them.
 
 ## Don't swallow errors
 
-The most damaging pattern is an empty `catch`, or a catch that only prints and carries on as if nothing happened. The program keeps running with half-finished data, and the bug shows up far from its cause. Catch an error only when you can do something useful: retry, give a sensible replacement value, or add context and rethrow.
+The worst pattern is an empty `catch`, or one that only prints the error and then carries on as if nothing happened. The program keeps running with half-finished data, and the bug shows up far away from its cause. Only catch an error when you can do something useful: try again, give a sensible replacement value, or add context and throw it again.
 
 ```js
 async function loadConfig(read) {
@@ -93,15 +93,14 @@ try {
 cannot load config <- SyntaxError
 ```
 
-The `cause` option keeps the original error, so the new context and the original cause are both visible.
+The `cause` option keeps the original error, so you can see both the new context and the original cause.
 
 <Aside type="tip" title="If an AI agent does the work">
-Look for an empty `catch (e) {}`, a `catch` that only does `console.log`, and `.catch(() => {})`. Ask what happens to the caller on failure. A good test forces a failure, like broken JSON or a dropped network, and checks the behavior.
+Look for an empty `catch (e) {}`, a `catch` that only does `console.log`, and `.catch(() => {})`. Ask what the caller gets when something fails. A good test makes the code fail, for example with broken JSON or a dropped network, and checks what happens.
 </Aside>
 
 ## Summary
 
-- `throw new Error(...)` throws, `try/catch` catches, and `finally` always runs.
-- In async functions, a failed `await` can be caught by `try/catch`, and a promise with no handler becomes an unhandled rejection.
-- Don't swallow errors: catch only when you can do something useful.
-- Use `cause` to wrap an error with context without losing the original.
+`throw new Error(...)` throws, `try/catch` catches, and `finally` always runs. In async functions, `try/catch` can catch a failed `await`. A promise without a handler becomes an unhandled rejection.
+
+Don't swallow errors. Only catch them when you can do something useful, and use `cause` to add context without losing the original error.

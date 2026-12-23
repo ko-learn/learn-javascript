@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Most of the real work in JavaScript is processing lists: orders, users, search results. Array methods make that work short and easy to read, and agents write them constantly.
+Think of a conveyor belt in a factory. Items go past one by one, and at each station someone paints them, throws out the bad ones, or packs them into one box. That's most of the real work in JavaScript: you process lists of orders, users, or search results. With array methods, that work is short and easy to read, and agents write them all the time.
 
 ![Illustration for the chapter Arrays and Iteration](../../../assets/chapter-art/data-arrays-iteration.svg)
 
 ## map, filter, and reduce
 
-These three methods are the core of data processing. `map` transforms every element and produces a new array of the same length. `filter` keeps the elements that meet a condition. `reduce` combines all elements into one value, starting from an initial value you provide.
+These three methods do most of the work. `map` changes every element and gives you a new array of the same length. `filter` keeps the elements that meet a condition. `reduce` combines all elements into one value, and you give it the value to start with.
 
 ```js
 const orders = [
@@ -37,11 +37,11 @@ console.log(total);
 93000
 ```
 
-None of the three changes the original array. They return a new result instead. That makes the code easy to predict. Don't forget the initial value `0` in `reduce`: without it, an empty array throws an error.
+None of the three changes the original array. They give you a new result instead, so it's easy to predict what the code does. Don't forget the starting value `0` in `reduce`. Without it, an empty array throws an error.
 
 ## Searching and checking
 
-To find one element, `find` returns the first match or `undefined`, and `findIndex` returns its position. `some` answers "does any element match", and `every` answers "do all of them match". `includes` checks whether a value is present, for simple types.
+To find one element, use `find`. It returns the first match or `undefined`, and `findIndex` returns its position. `some` answers "does any element match", and `every` answers "do all of them match". `includes` checks whether a value is in the list, for simple types.
 
 ```js
 const ids = [4, 8, 15, 16, 23, 42];
@@ -60,11 +60,11 @@ true
 true
 ```
 
-`findIndex` returns `-1` when nothing matches. A classic mistake is using the result directly in `if (index)`, even though `-1` is truthy and `0` (the first position) is falsy.
+`findIndex` returns `-1` when nothing matches. A classic mistake is to use the result directly in `if (index)`. But `-1` is truthy, and `0` (the first position) is falsy.
 
 ## sort changes the original array
 
-Unlike the other methods, `sort` changes the original array, and by default it sorts as text. So `[10, 9, 1].sort()` gives `[1, 10, 9]`. For numbers, pass a comparison function, and copy the array first if the original must stay intact.
+Unlike the other methods, `sort` changes the original array, and by default it sorts as text. So `[10, 9, 1].sort()` gives `[1, 10, 9]`. For numbers, pass a comparison function. If the original must stay the same, copy the array first.
 
 ```js
 const scores = [10, 9, 1];
@@ -81,15 +81,14 @@ console.log(scores, copy);
 [ 10, 9, 1 ] [ 1, 9, 10 ]
 ```
 
-The `[...scores]` syntax makes a shallow copy so `scores` stays safe. Modern Node also has `toSorted()`, which returns a sorted copy without touching the original, so use that when it is available.
+The `[...scores]` syntax makes a shallow copy, so nothing happens to `scores`. Modern Node also has `toSorted()`, which returns a sorted copy and doesn't touch the original. Use it when you have it.
 
 <Aside type="tip" title="If an AI agent does the work">
-Look for `.sort()` without a comparison function on numbers, and `.sort()` on an array that is also used elsewhere. Also look for `reduce` without an initial value. Test data-processing functions with an empty array and a one-element array.
+Look for `.sort()` on numbers without a comparison function, and for `.sort()` on an array that other code uses too. Also look for `reduce` without a starting value. Test functions that process data with an empty array and with an array of one element.
 </Aside>
 
 ## Summary
 
-- `map` transforms, `filter` selects, and `reduce` combines, and none of them changes the original array.
-- `find`, `some`, `every`, and `includes` search and check, and `findIndex` returns -1 when nothing matches.
-- `sort` changes the original array and sorts as text by default.
-- Always give `reduce` an initial value, and test with an empty array.
+`map` changes each element, `filter` selects, and `reduce` combines, and none of them changes the original array. Use `find`, `some`, `every`, and `includes` to search and check. `findIndex` returns -1 when nothing matches.
+
+`sort` changes the original array and sorts as text by default. Always give `reduce` a starting value, and test with an empty array.

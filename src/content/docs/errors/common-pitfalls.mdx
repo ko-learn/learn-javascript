@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Every language has slippery corners. JavaScript has a few famous ones, and agents fall into them too, because the code looks right and passes simple tests. Knowing them makes you suspicious in the right places.
+Every old house has a step that creaks and a door that sticks. Once you know them, they don't bother you. JavaScript has a few famous spots like that, and agents trip over them too, because the code looks right and passes simple tests. If you know them, you'll be careful in the right places.
 
 ![Illustration for the chapter Common JavaScript Pitfalls](../../../assets/chapter-art/errors-common-pitfalls.svg)
 
 ## Decimal numbers
 
-JavaScript numbers are stored as binary floating point, so many decimal fractions aren't exact. That is why `0.1 + 0.2` isn't `0.3`. For money, avoid decimals: store it in the smallest unit (cents or whole rupiah) as an integer, or use a dedicated library.
+JavaScript stores numbers as binary floating point, so many decimal fractions aren't exact. That's why `0.1 + 0.2` isn't `0.3`. For money, avoid decimals. Store it in the smallest unit (cents or whole rupiah) as an integer, or use a library made for money.
 
 ```js
 console.log(0.1 + 0.2);
@@ -31,11 +31,11 @@ true
 36500
 ```
 
-Comparing the difference against `Number.EPSILON` is a safe way to compare decimals. And look at the fourth line: you expect 1.01, but the result is 1.00. Calculating in integers, as on the last line, avoids all of those problems.
+If you compare the difference with `Number.EPSILON`, you can compare decimals safely. Now look at the fourth line. You expect 1.01, but you get 1.00. If you calculate with integers, as on the last line, you avoid all of those problems.
 
 ## A lost this
 
-The value of `this` in a regular function is decided by how the function is called, not where it is written. When a method is detached from its object, for example passed as a callback, `this` is lost. An arrow function has no `this` of its own and uses the one from its surroundings, so it is safe for callbacks.
+In a regular function, the way you call it decides the value of `this`, not the place where you wrote it. If you take a method away from its object, for example to pass it as a callback, `this` gets lost. An arrow function has no `this` of its own. It uses the one from the code around it, so it's safe for callbacks.
 
 ```js
 const counter = {
@@ -62,11 +62,11 @@ TypeError
 [ 2, 3 ]
 ```
 
-The detached function fails because `this` is `undefined` in an ESM module. Wrapping it in an arrow function, or using `counter.inc.bind(counter)`, keeps the connection.
+The detached function fails because `this` is `undefined` in an ESM module. To keep the connection, wrap the call in an arrow function, or use `counter.inc.bind(counter)`.
 
 ## Shared mutation
 
-Objects and arrays are passed by reference, not copied. Two variables pointing at the same object affect each other. A function that changes its argument also changes the caller's. Use copies (`{ ...obj }`, `[...arr]`, or `structuredClone` for a deep copy) when a change must not leak.
+When you pass an object or array, you pass a reference, not a copy. If two variables point at the same object, a change through one shows up in the other. And if a function changes its argument, it changes the caller's data too. When a change must stay local, use a copy (`{ ...obj }`, `[...arr]`, or `structuredClone` for a deep copy).
 
 ```js
 const original = { name: 'Sari', tags: ['a'] };
@@ -87,15 +87,18 @@ true false
 42 NaN 8 7
 ```
 
-The shallow copy `shallow` still shares the `tags` array with the original, but `deep` is fully separate. The last line is a reminder that `parseInt` reads the number at the start of the text and ignores the rest, while `Number` rejects any text that isn't purely a number.
+The shallow copy `shallow` still shares the `tags` array with the original, but `deep` is fully separate. The last line shows one more thing. `parseInt` reads the number at the start of the text and ignores the rest. `Number` refuses any text that isn't purely a number.
 
 <Aside type="tip" title="If an AI agent does the work">
-For code that calculates money, ask for tests with values like 0.1 + 0.2 and rounding. Look for methods passed as callbacks without `bind`, and functions that change their argument (`push`, `sort`, `splice`, or assignment to incoming properties) when the caller doesn't expect it.
+If the code calculates money, ask for tests with values like 0.1 + 0.2 and with rounding. Look for methods that someone passes as callbacks without `bind`. Also look for functions that change their argument (`push`, `sort`, `splice`, or setting a property on it) when the caller doesn't expect that.
 </Aside>
 
 ## Summary
 
-- Floating point decimals aren't exact, so calculate money in integers.
-- `this` is decided at call time, and arrow functions inherit it from outside.
-- Objects and arrays are passed by reference, and spread copies only one level.
-- `structuredClone` makes a deep copy, and `Number` is stricter than `parseInt`.
+Decimals in floating point aren't exact, so calculate money with integers. The way you call a function decides `this`, and arrow functions take it from the code around them.
+
+You pass objects and arrays by reference, and spread copies only one level. `structuredClone` makes a deep copy, and `Number` is stricter than `parseInt`.
+
+---
+
+**Reviewer's Note:** A comparison with `Number.EPSILON` only works for numbers close to 1. For bigger numbers, the normal rounding error is larger than EPSILON, so choose a tolerance that fits your data, for example `Math.abs(a - b) < 0.001`.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Objects are how JavaScript stores structured data, and JSON is their format when data travels over a network or sits in a file. API responses, configuration, and agent output almost always take this form.
+An object is like a contact card: a name, a phone number, a city, each with its own label. JSON is that same card written down as plain text, so you can send it to someone. JavaScript keeps structured data in objects, and JSON is the format you use when the data goes over a network or into a file. API responses, configuration, and the output of agents almost always look like this.
 
 ![Illustration for the chapter Objects and JSON](../../../assets/chapter-art/data-objects-json.svg)
 
 ## Reading and building objects
 
-An object holds pairs of keys and values. Destructuring pulls several values into variables at once, and spread `...` copies or merges objects. Spread is useful for making a new version without changing the old one.
+An object holds pairs of keys and values. Destructuring takes several values out into variables at once, and spread `...` copies or merges objects. With spread, you can make a new version and leave the old one alone.
 
 ```js
 const user = { id: 7, name: 'Sari', city: 'Bandung' };
@@ -31,11 +31,11 @@ Sari Bandung
 { id: 7, name: 'Sari', city: 'Bandung' }
 ```
 
-`user` stays intact because `updated` is a new object. Keep in mind that spread copies only one level. Objects inside objects are still shared, so changing them through the copy also changes the original.
+`user` stays the same, because `updated` is a new object. Remember that spread copies only one level. Both objects still share the objects inside them, so if you change one of those through the copy, the original changes too.
 
 ## Data that may be missing
 
-Data from outside is often incomplete. Reading a property of `undefined` throws an error that stops the program. Optional chaining `?.` stops quietly and returns `undefined`, and the `??` operator gives a replacement value only when the result is `null` or `undefined`.
+Data from outside often has gaps. If you read a property of `undefined`, you get an error that stops the program. Optional chaining `?.` stops quietly and returns `undefined`. The `??` operator gives you a replacement value, but only when the result is `null` or `undefined`.
 
 ```js
 const response = { data: { user: { name: 'Sari' } } };
@@ -54,11 +54,11 @@ anonymous
 10 0
 ```
 
-The last line shows an important difference: `||` treats `0` as false and replaces it with 10, but `??` keeps `0` because it only replaces `null` and `undefined`. For numbers, empty strings, or a legitimate `false`, `??` is almost always the right choice.
+The last line shows an important difference. `||` treats `0` as false and replaces it with 10, but `??` keeps `0`, because it only replaces `null` and `undefined`. For numbers, empty strings, or a real `false`, `??` is almost always the right choice.
 
 ## JSON
 
-`JSON.stringify` turns an object into text, and `JSON.parse` turns it back into an object. JSON is stricter than a JavaScript object: keys must use double quotes, and values like functions or `undefined` are dropped. `JSON.parse` throws an error on broken text, so wrap it in `try` when the data comes from outside.
+`JSON.stringify` turns an object into text, and `JSON.parse` turns it back into an object. JSON is stricter than a JavaScript object. Keys must have double quotes, and values like functions or `undefined` get dropped. `JSON.parse` throws an error when the text is broken, so wrap it in `try` when the data comes from outside.
 
 ```js
 const text = JSON.stringify({ id: 1, tags: ['a', 'b'], note: undefined, run() {} });
@@ -78,15 +78,14 @@ b
 SyntaxError
 ```
 
-The `note` and `run` properties disappear when stringified. The text in the last attempt fails to parse because the key `name` has no quotes, a form agents often produce when writing JSON by hand.
+The `note` and `run` properties are gone after `JSON.stringify`. The text in the last attempt can't be parsed, because the key `name` has no quotes. Agents often make that mistake when they write JSON by hand.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent writes or changes a JSON file, run `node -e "JSON.parse(require('fs').readFileSync('file.json','utf8'))"` to make sure it is still valid. Look for `||` used for numeric defaults, and nested access without `?.` on API data.
+When an agent writes or changes a JSON file, run `node -e "JSON.parse(require('fs').readFileSync('file.json','utf8'))"` to make sure that it's still valid. Look for `||` as a default for numbers, and for nested access without `?.` on API data.
 </Aside>
 
 ## Summary
 
-- Destructuring pulls values out at once, and spread copies only one level.
-- `?.` prevents errors on missing data, and `??` replaces only `null` and `undefined`.
-- `JSON.stringify` drops functions and `undefined`, and `JSON.parse` throws on broken text.
-- Wrap `JSON.parse` in `try` for data from outside.
+Destructuring takes values out at once, and spread copies only one level. `?.` stops errors when data is missing, and `??` replaces only `null` and `undefined`.
+
+`JSON.stringify` drops functions and `undefined`, and `JSON.parse` throws on broken text. So wrap `JSON.parse` in `try` for data from outside.

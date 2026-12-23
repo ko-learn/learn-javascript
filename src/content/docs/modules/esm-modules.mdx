@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Real projects are made of many files that use each other. The module system decides how files share functions and data. Modern JavaScript uses ES Modules (ESM), with `import` and `export`.
+In a workshop, each toolbox has its own job, and you take a tool from another box when you need it. Real projects work the same way: many files that use each other. The module system decides how files share functions and data. Modern JavaScript uses ES Modules (ESM), with `import` and `export`.
 
 ![Illustration for the chapter ESM Modules](../../../assets/chapter-art/modules-esm-modules.svg)
 
 ## Export and import
 
-A file exports what other files may use. A named export (`export const x`) is imported with curly braces and the same name. A default export (`export default`) is allowed only once per file and is imported without braces, under any name. In Node, relative paths must include the full extension, like `./math.js`.
+A file exports what other files may use. You import a named export (`export const x`) with curly braces and the same name. A file can only have one default export (`export default`), and you import that without braces, under any name you like. In Node, relative paths must include the full extension, like `./math.js`.
 
 ```js title="math.js"
 export const PI = 3.14159;
@@ -44,11 +44,11 @@ node main.js
 radius 3 has area 28.27
 ```
 
-A `package.json` with `"type": "module"` tells Node that `.js` files in that folder use ESM. Without it, Node treats the file as CommonJS and `import` throws a syntax error. Files with the `.mjs` extension are always treated as ESM.
+If `package.json` says `"type": "module"`, Node knows that the `.js` files in that folder use ESM. Without it, Node treats the file as CommonJS, and `import` throws a syntax error. Node always treats files with the `.mjs` extension as ESM.
 
 ## Importing built-in modules and packages
 
-Node's built-in modules are imported with the `node:` prefix, for example `node:fs` or `node:path`. The prefix makes it clear that the module is part of Node, and not a package from npm. Package names from npm are imported without a path, for example `import express from 'express'`, once they are installed.
+You import Node's built-in modules with the `node:` prefix, for example `node:fs` or `node:path`. The prefix makes it clear that the module is part of Node, and not a package from npm. Packages from npm have no path, for example `import express from 'express'`, and you need to install them first.
 
 ```js
 import { join } from 'node:path/posix';
@@ -66,11 +66,11 @@ src/lib/math.js
 false
 ```
 
-A static import like this must sit at the top of the file. To load something conditionally, use `await import('./x.js')`, which returns a promise.
+A static import like this must be at the top level of the file. To load something only in some cases, use `await import('./x.js')`, which returns a promise.
 
 ## Errors you will often see
 
-Three error messages show up most often when modules fail. `ERR_MODULE_NOT_FOUND` means the path or extension is wrong, or the package isn't installed. `SyntaxError: Cannot use import statement outside a module` means Node is treating the file as CommonJS. And `does not provide an export named 'x'` means you imported a name that isn't exported, or used braces for a default export.
+When a module doesn't load, you'll mostly see one of three error messages. `ERR_MODULE_NOT_FOUND` means that the path or extension is wrong, or that you haven't installed the package. `SyntaxError: Cannot use import statement outside a module` means that Node treats the file as CommonJS. And `does not provide an export named 'x'` means that you imported a name that the file doesn't export, or that you used braces for a default export.
 
 ```js
 try {
@@ -84,15 +84,18 @@ try {
 ERR_MODULE_NOT_FOUND
 ```
 
-Reading the error code straight from `error.code` is more reliable than matching the message text.
+Read the code from `error.code`. That's more reliable than comparing the text of the message.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent writes `require(...)` in an ESM project, or an `import` without the `.js` extension, the code will fail in Node. Check `"type"` in `package.json`, and run `node file.js` once to make sure every import resolves before calling it done.
+If an agent writes `require(...)` in an ESM project, or an `import` without the `.js` extension, the code fails in Node. Check `"type"` in `package.json`, and run `node file.js` once to make sure that every import works before you call it done.
 </Aside>
 
 ## Summary
 
-- `export` shares a value, and `import` uses it. Named exports use `{ }`, default exports don't.
-- In Node, relative paths need the full extension, and `"type": "module"` enables ESM for `.js` files.
-- Built-in modules are imported with the `node:` prefix.
-- `ERR_MODULE_NOT_FOUND` is usually a wrong path or extension, or a package that isn't installed.
+`export` shares a value, and `import` uses it. Named exports use `{ }`, and default exports don't. In Node, relative paths need the full extension, and `"type": "module"` turns on ESM for `.js` files.
+
+Import built-in modules with the `node:` prefix. `ERR_MODULE_NOT_FOUND` usually means a wrong path or extension, or a package that you haven't installed.
+
+---
+
+**Reviewer's Note:** Newer Node versions (22.7 and later) look at the code itself. If a `.js` file has `import` or `export` in it and there's no `"type"` field, Node runs it as ESM, so you may not see that syntax error. It's still better to write `"type"` down, because then nobody has to guess.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Almost all real work waits for something: an API response, a file read, a reply from an AI model. JavaScript handles that waiting with promises, and agent code is full of `async` and `await`. Getting this wrong produces quiet bugs.
+When you order food, you get a buzzer. The buzzer isn't the food. It's a promise that the food will come. Almost all real work waits for something: an API response, a file, or a reply from an AI model. JavaScript handles that waiting with promises, and agent code is full of `async` and `await`. If you get this wrong, you get bugs that don't show any error.
 
 ![Illustration for the chapter Promises and async/await](../../../assets/chapter-art/async-promise-await.svg)
 
 ## Promise and await
 
-A promise is an object that stands for a result that isn't available yet. It can succeed (resolved) or fail (rejected). An `async` function always returns a promise, and `await` waits for a promise to settle and then gives you its value, without blocking the rest of the program. The example below uses an artificial delay so the result can be tested without a network.
+A promise is an object that stands for a result you don't have yet. It can succeed (resolved) or fail (rejected). An `async` function always returns a promise. `await` waits until a promise is finished and then gives you its value, and the rest of the program can keep running in the meantime. The example below uses a delay, so we can test the result without a network.
 
 ```js
 const sleep = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
@@ -33,11 +33,11 @@ console.log(getUser(7) instanceof Promise);
 true
 ```
 
-Without `await`, `getUser(7)` returns a promise, not an object. That is the most common bug: forgetting `await` makes the code take a promise as data, and the result is `Promise { <pending> }` or properties that are `undefined`.
+Without `await`, `getUser(7)` returns a promise, not an object. This is the most common bug. You forget `await`, and the code treats the promise as data. Then you see `Promise { <pending> }`, or properties that are `undefined`.
 
 ## Sequential or parallel
 
-Two `await`s in a row run one by one, so their times add up. If the jobs don't depend on each other, start them all at once and wait together with `Promise.all`. The time becomes only as long as the slowest one.
+Two `await`s in a row run one after the other, so their times add up. If the jobs don't depend on each other, start them all at once and wait for them together with `Promise.all`. Then you only wait as long as the slowest one takes.
 
 ```js
 const sleep = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
@@ -58,11 +58,11 @@ sequential >= 200ms: true
 parallel < 190ms: true [ 'a', 'b' ]
 ```
 
-Note that `Promise.all` fails as soon as one promise fails. To collect every result even when some fail, use `Promise.allSettled`, which reports the status of each promise.
+`Promise.all` fails as soon as one promise fails. If you want every result, even when some fail, use `Promise.allSettled`. It reports the status of each promise.
 
 ## await inside a loop and forEach
 
-Two deceptive patterns are worth recognizing. First, `await` inside `for...of` runs in sequence, which is right when order matters and wasteful when it doesn't. Second, `forEach` doesn't wait for the async function inside it: the loop ends instantly, and the work is still running in the background.
+Two patterns can fool you. First, `await` inside `for...of` runs one item after another. That's right when the order matters, and a waste of time when it doesn't. Second, `forEach` doesn't wait for the async function inside it. The loop ends right away, and the work still runs in the background.
 
 ```js
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -83,15 +83,18 @@ after forEach: []
 later: [ 1, 2, 3 ]
 ```
 
-After `forEach`, the `done` array is still empty. Code after it that assumes everything is finished will be wrong. Use `for...of` with `await`, or `await Promise.all(items.map(async ...))`.
+After `forEach`, the `done` array is still empty. If the code after it thinks that everything is finished, it's wrong. Use `for...of` with `await`, or `await Promise.all(items.map(async ...))`.
 
 <Aside type="tip" title="If an AI agent does the work">
-Look for `forEach(async`, async function calls without `await`, and consecutive `await`s that are actually independent. Turn on the ESLint rule `no-floating-promises`, or ask the agent to run tests with data that takes time, so ordering bugs become visible.
+Look for `forEach(async`, for calls to async functions without `await`, and for `await`s in a row that don't depend on each other. Turn on the ESLint rule `no-floating-promises`, or ask the agent to run tests with data that takes some time. Then you'll see bugs in the order of things.
 </Aside>
 
 ## Summary
 
-- An `async` function returns a promise, and `await` takes its value once it is ready.
-- Forgetting `await` makes the code take a promise as data.
-- `Promise.all` runs independent work in parallel, and `allSettled` collects every result.
-- `forEach(async ...)` isn't awaited, so use `for...of` or `Promise.all` with `map`.
+An `async` function returns a promise, and `await` takes the value out once it's ready. If you forget `await`, the code treats the promise as data.
+
+`Promise.all` runs independent work at the same time, and `allSettled` collects every result. Nothing waits for `forEach(async ...)`, so use `for...of` or `Promise.all` with `map`.
+
+---
+
+**Reviewer's Note:** The rule's full name is `@typescript-eslint/no-floating-promises`. It comes from the typescript-eslint plugin and needs type information, so it doesn't work in plain ESLint out of the box.

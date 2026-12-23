@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Almost every JavaScript project has a `package.json` file. It holds the project's identity, the list of packages it uses, and the commands you can run. When an agent installs a package or changes this file, you need to understand what changed.
+A recipe lists the ingredients, and it tells you what to do with them. For a JavaScript project, that recipe is `package.json`. Almost every project has one. It holds the name of the project, the list of packages it uses, and the commands you can run. When an agent installs a package or changes this file, you need to understand what changed.
 
 ![Illustration for the chapter npm and package.json](../../../assets/chapter-art/modules-npm-package-json.svg)
 
 ## What is in package.json
 
-The `name` and `version` keys name the project. `scripts` holds commands run with `npm run name`, and `test` and `start` can be run without `run`. `dependencies` are the packages the app needs while running, and `devDependencies` are needed only during development, like test tools or a linter.
+The `name` and `version` keys name the project. `scripts` holds commands that you run with `npm run name`. For `test` and `start`, you can leave out `run`. `dependencies` are the packages that the app needs while it runs. You only need `devDependencies` during development, like test tools or a linter.
 
 Let's build a small example and read part of it with Node.
 
@@ -40,25 +40,28 @@ console.log(read.dependencies.express, read.devDependencies.eslint);
 ^4.21.0 ~9.10.0
 ```
 
-Version numbers follow the pattern major.minor.patch. The caret in `^4.21.0` allows minor and patch updates, but not major ones. The tilde in `~9.10.0` allows only patches. With no symbol at all, the version is pinned exactly.
+Version numbers follow the pattern major.minor.patch. The caret in `^4.21.0` allows minor and patch updates, but not major ones. The tilde in `~9.10.0` allows only patches. Without a symbol, you get exactly that version.
 
 ## The lockfile
 
-Version ranges mean two people can get different versions when they install. The `package-lock.json` file records the exact versions installed, including dependencies of dependencies. Commit this file to git. The `npm ci` command installs exactly what the lockfile says and fails if it doesn't match `package.json`, so it suits CI and Docker. The `npm install` command may update the lockfile.
+With version ranges, two people can get different versions when they install. The `package-lock.json` file records the exact versions, including the dependencies of your dependencies. Commit this file to git. The `npm ci` command installs exactly what the lockfile says, and it fails if the lockfile doesn't match `package.json`. That makes it a good choice for CI and Docker. The `npm install` command may update the lockfile.
 
-Always check the `package-lock.json` diff when reviewing changes. A big diff for one new package can be normal, but a package that changed for no reason deserves a question.
+When you review changes, always check the diff of `package-lock.json`. A big diff for one new package can be normal. But if a package changed for no reason, ask why.
 
 ## Be wary of new packages
 
-Every package you install is someone else's code running with your permissions, including install scripts. Agents sometimes install a package for something a few lines of code would do, or choose a name that resembles a popular package but is fake (typosquatting). Check the exact name, weekly downloads, maintainer, and last release date on the npm page before approving.
+Every package you install is someone else's code, and it runs with your permissions. That includes install scripts. Agents sometimes install a package for something that a few lines of code could do. Or they choose a name that looks like a popular package but is fake (typosquatting). Before you say yes, check the exact name, the weekly downloads, the maintainer, and the date of the last release on the npm page.
 
 <Aside type="tip" title="If an AI agent does the work">
-After an agent installs a package, run `git diff package.json` and `npm ls --depth=0`. Make sure the package name is right, that it is in the right place (`dependencies` or `devDependencies`), and run `npm audit` to see known vulnerabilities.
+After an agent installs a package, run `git diff package.json` and `npm ls --depth=0`. Make sure that the name is right and that the package is in the right place (`dependencies` or `devDependencies`). Then run `npm audit` to see known vulnerabilities.
 </Aside>
 
 ## Summary
 
-- `package.json` holds the name, `scripts`, `dependencies`, and `devDependencies`.
-- The caret `^` allows minor and patch updates, the tilde `~` only patches.
-- Commit `package-lock.json`, and use `npm ci` for identical installs.
-- Check the name, maintainer, and popularity before approving a new package from an agent.
+`package.json` holds the name, `scripts`, `dependencies`, and `devDependencies`. The caret `^` allows minor and patch updates, and the tilde `~` allows only patches.
+
+Commit `package-lock.json`, and use `npm ci` when every install must be the same. Before you accept a new package from an agent, check its name, its maintainer, and how popular it is.
+
+---
+
+**Reviewer's Note:** The caret works differently below version 1.0. `^0.4.2` only allows patch updates (0.4.x), because a 0.x package may break things in any minor release.

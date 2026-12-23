@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-When an agent finishes, its work comes back as a diff: a list of lines added and removed. Reviewing a diff well is the most useful skill in the age of agents, because that is where you decide what goes into your project.
+Before you sign a contract, you read it, and you look twice at what changed since the last version. A diff is that kind of contract. When an agent finishes, its work comes back as a list of lines that it added and removed. To review a diff well is the most useful skill in the age of agents, because that's where you decide what goes into your project.
 
 ![Illustration for the chapter Reviewing a Diff from an Agent](../../../assets/chapter-art/reading-review-diff.svg)
 
 ## Start with the big picture
 
-Before reading line by line, look at the size. `git diff --stat` shows which files changed and by how much. From that you can judge: do the changed files make sense for the task? A task like "fix the button bug" that touches twenty files, the build config, and the lockfile deserves suspicion.
+Before you read line by line, look at the size. `git diff --stat` shows which files changed and by how much. Then ask: do these files make sense for the task? Suppose the task was "fix the button bug", and the diff touches twenty files, the build config, and the lockfile. That should make you suspicious.
 
 ```bash
 git init -q -b main
@@ -34,11 +34,11 @@ git diff --stat
  2 files changed, 2 insertions(+), 2 deletions(-)
 ```
 
-Two files changed, and both make sense: the logic and its test. Notice that the test changed too. That is natural when the function gains a feature, but you need to check whether the test was strengthened or loosened.
+Two files changed, and both make sense: the logic and its test. Notice that the test changed too. That's normal when a function gets a new feature. But you need to check whether the test got stricter or looser.
 
 ## Read the change
 
-Then read the `git diff` itself. For every change, ask three things: is it needed for the task, is it correct, and what might break elsewhere. Pay as much attention to removed lines as to added ones: a deleted test, deleted validation, and deleted error handling are warning signs.
+Then read the `git diff` itself. For every change, ask three things. Does the task need it? Is it correct? What might it break somewhere else? Pay as much attention to removed lines as to added ones. A deleted test, deleted validation, or deleted error handling is a warning sign.
 
 ```bash
 git diff -U0 | grep -E '^[+-][^+-]'
@@ -51,21 +51,20 @@ git diff -U0 | grep -E '^[+-][^+-]'
 +console.log(total([{ price: 5, qty: 2 }, { price: 7 }]));
 ```
 
-The `-U0` option removes context lines, and `grep` keeps only the added and removed lines. On a real diff, the same pattern helps with a quick scan: see what was removed, then what replaced it.
+The `-U0` option removes the context lines, and `grep` keeps only the added and removed lines. On a real diff, you can use the same command for a quick scan: see what was removed, then what replaced it.
 
 ## When to reject
 
-Reject or ask for a fix when a change goes far beyond the task, a test was deleted or loosened for no reason, a secret or personal path got in, there are changes to CI config or permissions nobody asked for, or you can't explain what a part does. A small, focused change is easier to review and safer, so push the agent to do one thing per change.
+When should you reject a change, or ask for a fix? When it goes far beyond the task. When a test was deleted or loosened for no reason. When a secret or a personal path got in. When it changes CI config or permissions and nobody asked for that. And when you can't explain what a part of it does. A small, focused change is safer and easier to review, so push the agent to do one thing per change.
 
-You can also ask for a split: "separate the bug fix from the refactor." Two small, clear changes are worth more than one big change you can't get a grip on.
+You can also ask for a split: "separate the bug fix from the refactor." Two small, clear changes are worth more than one big change that you can't follow.
 
 <Aside type="tip" title="If an AI agent does the work">
-A review routine: `git status` (any unknown files?), `git diff --stat` (is the size reasonable?), `git diff` on the test files (was anything loosened?), then run the tests yourself. Look for leftover `.only`, `.skip`, `TODO`, and `console.log` before approving the commit.
+Here's a routine for reviews. `git status`: are there files you don't know? `git diff --stat`: is the size reasonable? `git diff` on the test files: did anything get looser? Then run the tests yourself. Look for leftover `.only`, `.skip`, `TODO`, and `console.log` before you approve the commit.
 </Aside>
 
 ## Summary
 
-- Start with `git diff --stat` to judge the size and scope of a change.
-- Read removed lines as seriously as added ones, especially tests and validation.
-- Reject changes that go beyond the task, loosen tests, or that you can't explain.
-- Ask the agent to split a big change into several small, focused ones.
+Start with `git diff --stat` to see how big a change is and what it touches. Read removed lines as carefully as added ones, especially tests and validation.
+
+Reject changes that go beyond the task, that loosen tests, or that you can't explain. Ask the agent to split a big change into several small, focused ones.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Agents write JavaScript more than any other language, so it deserves enough of your time that you can read it without doubt. Start from the foundation: values, types, and how to compare them.
+A kitchen has jars for salt, sugar, and flour. If you mix up the labels, the cake fails, even if your recipe is perfect. Types are the labels in your code. Agents write JavaScript more than any other language, so it's worth your time to learn to read it without doubt. We start with the basics: values, types, and how to compare them.
 
 ![Illustration for the chapter Values and Types](../../../assets/chapter-art/getting-started-values-types.svg)
 
 ## Basic types and declarations
 
-JavaScript has the primitive types `number`, `string`, `boolean`, `undefined`, `null`, and `bigint`, plus objects for everything else. The `typeof` operator shows the type. Variables are declared with `const` for values that won't be reassigned, and `let` for ones that change. Avoid `var`, which has confusing scoping rules.
+JavaScript has the primitive types `number`, `string`, `boolean`, `undefined`, `null`, and `bigint`, plus objects for everything else. The `typeof` operator shows the type. Use `const` for a variable that you won't assign again, and `let` for one that changes. Avoid `var`, because its scoping rules are confusing.
 
 ```js
 const name = 'Sari';
@@ -30,13 +30,13 @@ undefined object object object
 true
 ```
 
-Two results deserve attention. `typeof null` is `'object'`, an old bug that was never fixed for compatibility. And arrays are also of type `'object'`, so use `Array.isArray` to recognize them.
+Look at two of these results. `typeof null` is `'object'`. That's an old bug, and nobody ever fixed it, because old code depends on it. Arrays are also of type `'object'`, so use `Array.isArray` to recognize them.
 
-Keep in mind that `const` only locks reassignment, not the contents. An array or object declared with `const` can still have its contents changed.
+Remember that `const` only stops you from assigning the variable again. It doesn't lock what's inside. You can still change the contents of an array or object that you declared with `const`.
 
 ## Equality: === versus ==
 
-The `==` operator tries to convert types before comparing, and the results are often surprising. The `===` operator compares without converting types. Use `===` by default, and treat `==` as a warning sign when reviewing code.
+The `==` operator tries to convert types before it compares, and the results often surprise people. The `===` operator compares without converting types. Use `===` by default, and when you review code, treat `==` as a warning sign.
 
 ```js
 console.log(1 == '1', 1 === '1');
@@ -52,11 +52,11 @@ true false
 true true
 ```
 
-The last line shows why `==` is avoided: an empty array is considered equal to `false`, and an empty string equal to zero. There are too many conversion rules to remember, so don't rely on them.
+The last line shows why you should avoid `==`. For `==`, an empty array equals `false`, and an empty string equals zero. There are too many conversion rules to remember, so don't rely on them.
 
 ## Falsy values
 
-In an `if` condition, some values count as false (falsy): `false`, `0`, `''`, `null`, `undefined`, and `NaN`. Everything else counts as true, including the empty array `[]` and the empty object `{}`. That is a classic source of bugs: `if (items)` is always true for an array, even an empty one.
+In an `if` condition, some values count as false (falsy): `false`, `0`, `''`, `null`, `undefined`, and `NaN`. Everything else counts as true, and that includes the empty array `[]` and the empty object `{}`. This causes a classic bug: `if (items)` is always true for an array, even an empty one.
 
 ```js
 import { inspect } from 'node:util';
@@ -78,15 +78,18 @@ NaN falsy
 '0' truthy
 ```
 
-Note `0` in conditions too: `if (count)` is false when `count` is 0, even though 0 may be a valid value. Use an explicit comparison like `count !== undefined` or `items.length > 0`.
+Watch out for `0` in conditions too. `if (count)` is false when `count` is 0, even though 0 may be a valid value. Write the comparison out, like `count !== undefined` or `items.length > 0`.
 
 <Aside type="tip" title="If an AI agent does the work">
-Look for `==` (instead of `===`) and `if (value)` on numbers or arrays in agent-written code. Run `node --check file.js` for syntax, then test with boundary values: 0, an empty string, an empty array, and `null`.
+In code from an agent, look for `==` (instead of `===`) and for `if (value)` on numbers or arrays. Check the syntax with `node --check file.js`, then test the edges: 0, an empty string, an empty array, and `null`.
 </Aside>
 
 ## Summary
 
-- Primitive types: number, string, boolean, undefined, null, bigint. `typeof null` is `'object'`.
-- Use `const` by default and `let` when the value changes, and avoid `var`.
-- Use `===`, not `==`, which converts types quietly.
-- Falsy values: false, 0, `''`, null, undefined, NaN. Empty arrays and objects are still truthy.
+The primitive types are number, string, boolean, undefined, null, and bigint. `typeof null` is `'object'`. Use `const` by default and `let` when the value changes, and avoid `var`. Compare with `===`, not with `==`, which quietly converts types.
+
+The falsy values are false, 0, `''`, null, undefined, and NaN. Empty arrays and objects are truthy.
+
+---
+
+**Reviewer's Note:** The list of primitive types leaves out one: `symbol`, a unique value that you mostly see as a special object key. You also won't find the two falsy values `0n` (a bigint zero) and `-0` in the list. You'll rarely need them.

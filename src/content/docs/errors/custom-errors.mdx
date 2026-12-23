@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Built-in errors like `Error` and `TypeError` are enough for many things. But in a real application you often need to tell kinds of failure apart: wrong user input is handled differently from a dead database.
+A smoke alarm and a doorbell both make noise, but you'd better not react the same way to both. Built-in errors like `Error` and `TypeError` are enough for many things. But a real application often needs to tell different failures apart. You handle wrong input from a user in one way, and a dead database in another.
 
 ![Illustration for the chapter Custom Errors and Useful Messages](../../../assets/chapter-art/errors-custom-errors.svg)
 
 ## Your own error class
 
-A custom error class extends `Error`. Add useful properties and set `name` so it shows clearly in logs.
+Your own error class extends `Error`. Add properties that help you, and set `name`, so you see it clearly in the logs.
 
 ```js
 class ValidationError extends Error {
@@ -43,11 +43,11 @@ try {
 ValidationError | age | Invalid age: abc
 ```
 
-With a `field` property, the handling code above knows which column was wrong without parsing the message text. Parsing messages is fragile, because the wording changes easily.
+With a `field` property, the code that handles the error knows which field was wrong, and it doesn't have to read the message text. Code that reads message text breaks easily, because someone may change the wording at any time.
 
 ## Telling them apart with instanceof
 
-In `catch`, `instanceof` separates kinds of error. Handle the ones you recognize, and rethrow the rest so they don't get swallowed.
+In `catch`, `instanceof` tells you which kind of error you have. Handle the ones you know, and throw the rest again, so they don't get lost.
 
 ![Error handling flow](../../../assets/diagrams/error-branch.svg)
 
@@ -81,16 +81,16 @@ ask the user to fix the input
 rethrown: TypeError
 ```
 
-The validation error is handled politely, but a `TypeError`, which signals a bug, still goes up the stack. Swallowing every error with an empty `catch` is one of the most dangerous habits.
+The code handles the validation error politely. But a `TypeError` means there's a bug, so it still goes up the stack. An empty `catch` that swallows every error is one of the most dangerous habits.
 
 ## Chaining the cause
 
-When you wrap an error in another layer, keep the original through the `cause` option. That way the trail to the cause doesn't disappear.
+When you wrap an error in another one, keep the original with the `cause` option. Then you can still follow the trail back to the cause.
 
 ```js
 function loadConfig() {
   try {
-    JSON.parse('{ rusak');
+    JSON.parse('{ broken');
   } catch (error) {
     throw new Error('Failed to load config', { cause: error });
   }
@@ -109,23 +109,22 @@ Failed to load config
 cause: SyntaxError
 ```
 
-The message at the upper layer says what failed to be done, and `cause` keeps the technical reason. Both are useful to the person investigating the logs.
+The message on top says what the program couldn't do, and `cause` keeps the technical reason. Both help the person who reads the logs.
 
 ## Useful messages
 
-A good error message says what is wrong, the value that was received, and if possible what was expected. "Invalid input" helps nobody. "Invalid age: abc (expected a non-negative integer)" points straight at the problem.
+A good error message says what's wrong, which value came in, and if possible what the code expected. "Invalid input" helps nobody. "Invalid age: abc (expected a non-negative integer)" points straight at the problem.
 
 <Aside type="tip" title="If an AI agent does the work">
-Look in agent code for an empty `catch`, or one that only calls `console.log` and carries on quietly. Ask it to rethrow errors it doesn't recognize, and to include `cause` when wrapping.
+In code from an agent, look for an empty `catch`, or one that only calls `console.log` and quietly carries on. Ask the agent to throw errors again if it doesn't recognize them, and to include `cause` when it wraps an error.
 </Aside>
 
 ## When you need your own class
 
-Don't create a class for every possible failure. Start with plain Error, and create a custom class only when the code above it really acts differently for that kind, like showing a message to the user for validation but logging and retrying for a network failure. Two or three meaningful classes are more useful than a dozen that are never told apart.
+Don't create a class for every possible failure. Start with a plain Error. Only create your own class when the code really acts differently for that kind of error. For example, it shows a message to the user when validation fails, but it logs and tries again when the network fails. Two or three classes that mean something are more useful than a dozen that nobody ever tells apart.
 
 ## Summary
 
-- A custom error class adds context like `field` without parsing message text.
-- `instanceof` separates kinds of error, and unrecognized errors should be rethrown.
-- The `cause` option keeps the original error when wrapped.
-- A good message says what went wrong and the value that was received.
+Your own error class can add context like `field`, so nobody has to read the message text. `instanceof` tells the kinds of errors apart, and you should throw the ones you don't recognize again.
+
+The `cause` option keeps the original error when you wrap it. A good message says what went wrong and which value came in.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Modern JavaScript is full of curly braces and three dots in places that may feel odd. Those are destructuring and spread, and you will meet them constantly when reading other people's code, including code from AI.
+When you unpack a suitcase, you don't carry the whole thing around the room. You take out the shirt and the toothbrush that you need. Destructuring does that with objects. Modern JavaScript is full of curly braces and three dots in places that may look odd. Those are destructuring and spread, and you'll see them all the time when you read other people's code, including code from AI.
 
 ![Illustration for the chapter Destructuring and Spread](../../../assets/chapter-art/data-destructuring-spread.svg)
 
 ## Object destructuring
 
-Destructuring pulls several properties into variables at once. You can also give default values and rename.
+Destructuring takes several properties out into variables at once. You can also set default values and pick new names.
 
 ```js
 const user = { id: 7, name: 'Sari', city: 'Bandung' };
@@ -29,11 +29,11 @@ Sari Bandung
 member Sari
 ```
 
-The `role` property isn't in the object, so the default `member` is used. The part `name: fullName` means take the `name` property and store it in a variable called `fullName`.
+The object has no `role` property, so you get the default `member`. The part `name: fullName` means: take the `name` property and put it in a variable called `fullName`.
 
 ## Array and parameter destructuring
 
-With arrays, position decides. You can skip elements with an empty comma. Destructuring is also common in function parameters, so a function takes one object and uses its properties directly.
+With arrays, the position decides. You can skip an element by leaving its place empty between two commas. You'll also often see destructuring in function parameters. The function then takes one object and uses its properties directly.
 
 ```js
 const [first, , third] = ['a', 'b', 'c'];
@@ -52,11 +52,11 @@ Budi (18)
 Citra (25)
 ```
 
-The object parameter pattern makes calls easier to read than a row of positional arguments, because the name of each value is visible.
+An object parameter makes calls easier to read than a row of separate arguments, because you can see the name of each value.
 
 ## Spread: copying and merging
 
-Three dots break the contents of an array or object apart. With that you can make a new copy or merge several sources without changing the originals. If a key repeats, the later one wins.
+Three dots take the contents out of an array or object. With them, you can make a new copy or merge several sources, and the originals stay the same. If a key appears twice, the later one wins.
 
 ```js
 const base = { theme: 'light', lang: 'en' };
@@ -75,11 +75,11 @@ console.log(b, a);
 [ 1, 2, 3, 4 ] [ 1, 2 ]
 ```
 
-The `base` object stays intact, and `custom` is a copy with one change. This pattern matters in code that avoids changing data directly, like state in many UI libraries.
+The `base` object stays the same, and `custom` is a copy with one change. You need this pattern in code that avoids changing data directly, like state in many UI libraries.
 
 ## Shallow copies
 
-Spread copies only one level. Objects inside are still shared between the original and the copy, so changing them through the copy changes the original too.
+Spread copies only one level. The original and the copy still share the objects inside, so if you change one of those through the copy, the original changes too.
 
 ```js
 const original = { name: 'Sari', tags: ['a', 'b'] };
@@ -97,19 +97,22 @@ console.log(original.tags);
 [ 'a', 'b', 'c' ]
 ```
 
-The `tags` array is shared, so a `push` through the copy changes the original. For a full copy, use `structuredClone`, as in the example, which changes `deep` without touching `original`.
+Both objects share the `tags` array, so a `push` through the copy changes the original. For a full copy, use `structuredClone`. In the example, we change `deep`, and nothing happens to `original`.
 
 ## Rest
 
-Three dots on the left side collect the remainder. That is useful for taking a few properties and keeping the rest.
+On the left side of an assignment, three dots collect what's left. You can take a few properties out and keep the rest together.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent says it "copies the object with spread" but the object is nested, test it: change a property inside through the copy and print the original. If the original changes too, ask for `structuredClone` or a manual copy at each level.
+If an agent says that it "copies the object with spread" but the object is nested, test it. Change a property inside through the copy and print the original. If the original changes too, ask for `structuredClone` or a manual copy at each level.
 </Aside>
 
 ## Summary
 
-- Destructuring pulls properties or elements into variables, with defaults and renaming.
-- Object parameters make calls clearer than positional arguments.
-- Spread copies and merges, and later keys win.
-- Spread is shallow, so use `structuredClone` for nested data.
+Destructuring takes properties or elements out into variables, with defaults and new names if you want. With an object parameter, calls are clearer than with a row of arguments.
+
+Spread copies and merges, and later keys win. It's shallow, so use `structuredClone` for nested data.
+
+---
+
+**Reviewer's Note:** `structuredClone` copies nested objects, arrays, dates, and maps, but it throws an error if the data has a function in it, and it doesn't keep the class of an object. The section on Rest has no code of its own. It looks like this: `const { id, ...others } = user;`.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Almost all JavaScript code is built from small functions that call each other. Understanding how functions work, especially scope and closures, lets you read more complicated code without getting lost.
+A function is like a small machine in a workshop: you put something in, and something comes out. What happens inside stays inside. Almost all JavaScript code is built from small functions that call each other. Once you know how functions work, especially scope and closures, you can read more complicated code without getting lost.
 
 ![Illustration for the chapter Functions and Scope](../../../assets/chapter-art/getting-started-functions-scope.svg)
 
 ## Two forms of function
 
-A function can be written with the `function` keyword, or as a shorter arrow function. An arrow function with a single expression returns its value without the word `return`. Parameters can have default values, which are used when the argument isn't given.
+You can write a function with the `function` keyword, or as a shorter arrow function. An arrow function with a single expression returns its value without the word `return`. Parameters can have default values, which JavaScript uses when you don't pass the argument.
 
 ```js
 function add(a, b) {
@@ -35,11 +35,11 @@ Hello, Sari!
 Good morning, Budi!
 ```
 
-A template literal with backticks lets you insert values through `${...}`. A function that doesn't use `return` gives back `undefined`, and that is a common source of bugs when `return` is forgotten in a long function.
+A template literal with backticks lets you insert values through `${...}`. If a function has no `return`, it gives back `undefined`. That's a common source of bugs, because it's easy to forget the `return` in a long function.
 
 ## Scope: where a variable is visible
 
-A variable declared with `let` or `const` is visible only inside the `{ }` block where it was created. A function can read variables outside itself, but not the other way around: the outside world can't read variables inside a function. This rule keeps variables from overwriting each other.
+If you declare a variable with `let` or `const`, you can only see it inside the `{ }` block where you created it. A function can read variables outside itself, but it doesn't work the other way around: code outside can't read the variables inside a function. This rule keeps variables from overwriting each other.
 
 ```js
 const rate = 0.1;
@@ -60,11 +60,11 @@ try {
 ReferenceError: result is not defined
 ```
 
-The `tax` function reads `rate` from outside without trouble. But `result` lives only inside `tax`, so accessing it from outside produces a `ReferenceError`.
+The `tax` function reads `rate` from outside without trouble. But `result` lives only inside `tax`, so if you try to use it from outside, you get a `ReferenceError`.
 
 ## Closures
 
-A closure happens when a function remembers variables from where it was created, even after that place has finished running. It is the basis of many patterns, including counters, factory functions, and the callbacks you meet in async code.
+A closure is a function with a backpack. It carries the variables from the place where you created it, even after that place has finished running. Many patterns are built on this, including counters, factory functions, and the callbacks that you meet in async code.
 
 ```js
 function makeCounter() {
@@ -85,15 +85,14 @@ console.log(b());
 1
 ```
 
-Each call to `makeCounter` creates its own `count` variable. Counters `a` and `b` don't disturb each other, because each keeps its own `count`. This pattern is also a way to hide data: nothing can change `count` except through the returned function.
+Each call to `makeCounter` creates its own `count` variable. Counters `a` and `b` don't disturb each other, because each keeps its own `count`. You can also hide data this way: nothing can change `count` except the function that you got back.
 
 <Aside type="tip" title="If an AI agent does the work">
-When reviewing a function from an agent, check three things: does every branch have a `return`, is a global variable being changed quietly inside the function, and do default parameter values hide a bug (for example a shared `= []` between calls in other languages). Test with a missing argument.
+When you review a function from an agent, check three things. Does every branch have a `return`? Does the function quietly change a global variable? And do default parameter values hide a bug (for example a `= []` that all calls share, as in some other languages)? Test it with a missing argument.
 </Aside>
 
 ## Summary
 
-- Functions are written with `function` or as arrow functions, and parameters can have default values.
-- A function without `return` gives back `undefined`.
-- `let` and `const` variables are visible only in the block where they were created, and a function can read variables outside it.
-- A closure lets a function remember variables from where it was created.
+You write functions with `function` or as arrow functions, and parameters can have default values. A function without `return` gives back `undefined`.
+
+You can only see `let` and `const` variables in the block where you created them, but a function can read variables outside itself. With a closure, a function remembers the variables from the place where you created it.

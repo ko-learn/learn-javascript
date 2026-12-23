@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Dates look simple until you meet time zones and months that count from zero. A few small habits keep you away from the bugs that show up most.
+When it's nine in the morning in Jakarta, someone in London is still asleep. It's the same moment, but the clocks show different times. That's what makes dates hard in code. They look simple until you meet time zones, and months that count from zero. With a few small habits, you can avoid the most common bugs.
 
 ![Illustration for the chapter Dates and Formatting with Intl](../../../assets/chapter-art/data-dates-intl.svg)
 
 ## Date and the month trap
 
-A `Date` object holds one point in time. Months count from 0, so January is 0 and December is 11. That is a classic source of bugs.
+A `Date` object holds one point in time. Months count from 0, so January is 0 and December is 11. A lot of bugs come from that.
 
 ```js
 const d = new Date(Date.UTC(2026, 0, 15, 8, 30));
@@ -28,11 +28,11 @@ console.log(d.getUTCFullYear());
 2026
 ```
 
-The month argument `0` means January, and `getUTCMonth()` returns 0 again. We use `Date.UTC` and the UTC methods here so the result is the same on every machine, whatever its time zone.
+The month argument `0` means January, and `getUTCMonth()` returns 0 again. We use `Date.UTC` and the UTC methods here, so the result is the same on every machine, whatever its time zone.
 
 ## Days between two dates
 
-Subtracting two `Date`s gives the difference in milliseconds. Divide by the number of milliseconds in a day to get the difference in days.
+If you subtract two `Date`s, you get the difference in milliseconds. Divide by the number of milliseconds in a day to get the difference in days.
 
 ```js
 const start = new Date('2026-01-01T00:00:00Z');
@@ -45,11 +45,11 @@ console.log(days);
 59
 ```
 
-Between January 1 and March 1, 2026 there are 59 days. Avoid counting by hand while assuming every month has 30 days, and be careful with daylight saving changes in zones that use them, because a day can hold 23 or 25 hours.
+Between January 1 and March 1, 2026 there are 59 days. Don't count by hand as if every month had 30 days. Also be careful with daylight saving time in zones that use it, because a day there can have 23 or 25 hours.
 
 ## Formatting with Intl
 
-`Intl.DateTimeFormat` formats dates according to the language and time zone you choose, with no library. Set `timeZone` explicitly so the result doesn't depend on the machine.
+`Intl.DateTimeFormat` formats dates in the language and time zone that you choose, without a library. Always set `timeZone`, so the result doesn't depend on the machine.
 
 ```js
 const date = new Date('2026-08-17T03:00:00Z');
@@ -64,11 +64,11 @@ console.log(format.format(date));
 Monday, August 17, 2026
 ```
 
-The result is the day and month names in the chosen language. An IANA time zone name like `Asia/Jakarta` is more reliable than a manual hour offset.
+You get the names of the day and month in the language you chose. An IANA time zone name like `Asia/Jakarta` is more reliable than an hour offset that you add yourself.
 
 ## Numbers and currency
 
-The same API formats numbers. The thousands separator and the currency symbol follow the chosen locale.
+The same API formats numbers. The locale decides which thousands separator and currency symbol you get.
 
 ```js
 const price = 1234567.5;
@@ -85,19 +85,18 @@ console.log(
 1.234.568 €
 ```
 
-The German format uses a dot as the thousands separator and a comma for decimals, the reverse of the English format. Building strings yourself with `toFixed` and text replacement is easy to get wrong, so leave it to `Intl`.
+The German format uses a dot between thousands and a comma for decimals, exactly the other way around from English. It's easy to make mistakes if you build these strings yourself with `toFixed` and text replacement, so let `Intl` do it.
 
 ## A practical rule
 
-Store and send time in ISO UTC format, like `2026-01-15T08:30:00Z`. Convert to the user's time zone only when displaying. That one rule prevents most date bugs.
+Store and send time in ISO UTC format, like `2026-01-15T08:30:00Z`. Only convert it to the user's time zone when you display it. This one rule prevents most date bugs.
 
 <Aside type="tip" title="If an AI agent does the work">
-Check agent-made date code for months counted from 1, `new Date(string)` without a time zone, and day counts that assume 30 days per month. Ask for tests with dates around the end of a month and the end of a year.
+In date code from an agent, look for months that count from 1, `new Date(string)` without a time zone, and day counts that assume 30 days per month. Ask for tests with dates around the end of a month and the end of a year.
 </Aside>
 
 ## Summary
 
-- Months in `Date` count from 0, and UTC methods give the same result on every machine.
-- The difference between two `Date`s is in milliseconds, divide by 86,400,000 for days.
-- `Intl.DateTimeFormat` and `Intl.NumberFormat` format by language and time zone.
-- Store time as ISO UTC and convert only when displaying.
+Months in `Date` count from 0, and UTC methods give the same result on every machine. The difference between two `Date`s is in milliseconds, so divide by 86,400,000 to get days.
+
+`Intl.DateTimeFormat` and `Intl.NumberFormat` format by language and time zone. Store time as ISO UTC and convert it only when you display it.

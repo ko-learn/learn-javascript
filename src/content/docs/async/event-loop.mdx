@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-JavaScript does only one thing at a time, yet it can handle many requests at once. The secret is the event loop. Understanding it explains strange output order, and why a server that looks healthy can suddenly freeze.
+Picture one cook in a kitchen. The cook can only do one thing at a time, but while the soup simmers, they chop vegetables. JavaScript works like that cook. It does only one thing at a time, and still it can handle many requests at once. The event loop makes that possible. Once you know how it works, you'll understand strange output orders, and why a server that looks healthy can suddenly freeze.
 
 ![Illustration for the chapter The Event Loop](../../../assets/chapter-art/async-event-loop.svg)
 
 ## The order of execution
 
-Synchronous code always runs first, to the end. After that, the event loop picks up the waiting work from two queues with different priorities. The microtask queue, where promise callbacks live, is emptied completely first. Only then does the regular task queue, where `setTimeout` callbacks live, get processed one task at a time.
+Synchronous code always runs first, until the end. After that, the event loop picks up the waiting work from two queues, and one goes before the other. First comes the microtask queue, which holds promise callbacks, and the event loop empties it completely. Only then comes the regular task queue, which holds `setTimeout` callbacks, one task at a time.
 
 ```js
 console.log('1 sync start');
@@ -35,11 +35,11 @@ console.log('2 sync end');
 4 timeout 0
 ```
 
-Even though `setTimeout` with 0 milliseconds is written first, it runs last. Promises and microtasks overtake it because their queue goes first. Remember the order: synchronous code, then microtasks, then timers.
+We wrote the `setTimeout` with 0 milliseconds before the promise, but it still runs last. Promises and microtasks pass it, because their queue goes first. Remember the order: synchronous code, then microtasks, then timers.
 
 ## await cuts a function in two
 
-When an `async` function reaches `await`, it pauses, and the code after it only runs as a microtask once the promise settles. The rest of the program keeps running in between. As a result, the order of printing often differs from the order of writing.
+When an `async` function reaches `await`, it pauses. The code after it runs later as a microtask, once the promise is finished. In between, the rest of the program keeps running. So the order in which things print is often not the order in which you wrote them.
 
 ```js
 async function load() {
@@ -60,11 +60,11 @@ main: end
 load: after await
 ```
 
-The `after await` message shows up after `main: end`, because the second half of the function is postponed. If the code after the call depends on the function's result, you must `await` the call.
+The `after await` message shows up after `main: end`, because the second half of the function runs later. If the code after the call needs the function's result, you must `await` the call.
 
 ## A heavy loop blocks everything
 
-Because there is only one lane, long synchronous work holds up everything else: timers, incoming requests, even promises that are already ready. A big loop or a `JSON.parse` on huge data can make a server stop responding entirely for as long as it lasts.
+There's only one lane, so long synchronous work holds up everything else: timers, new requests, even promises that are already done. A big loop or a `JSON.parse` on huge data can stop a server from answering at all, for as long as it runs.
 
 ```js
 let ticks = 0;
@@ -84,15 +84,14 @@ ticks during the busy loop: 0
 ticks afterwards > 0: true
 ```
 
-While the loop is busy for 120 milliseconds, a timer that should tick about twelve times never gets a chance to run. Only after the loop ends does it start ticking again. Heavy work should be split up, moved to a worker, or handled by another process.
+While the loop is busy for 120 milliseconds, a timer that should tick about twelve times never gets a chance to run. It only starts to tick again after the loop ends. So split up heavy work, move it to a worker, or let another process handle it.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent writes a function that processes big data synchronously inside a server, ask what happens to other requests in the meantime. Look for large `while` or `for` loops, `readFileSync` on a request path, and `JSON.parse` on unbounded input.
+Sometimes an agent writes a function that processes big data synchronously inside a server. Ask what happens to other requests in the meantime. Look for large `while` or `for` loops, `readFileSync` in code that handles requests, and `JSON.parse` on input without a size limit.
 </Aside>
 
 ## Summary
 
-- Synchronous code runs first, then microtasks (promises), then timers.
-- `await` postpones the rest of the function as a microtask, so print order can differ from write order.
-- Long synchronous work blocks timers, promises, and every other request.
-- Split up or move heavy work off the main path.
+Synchronous code runs first, then microtasks (promises), then timers. `await` moves the rest of the function into a microtask, so things may print in a different order than you wrote them.
+
+Long synchronous work blocks timers, promises, and every other request. Split up heavy work, or move it somewhere else.
